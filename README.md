@@ -103,7 +103,7 @@ configurado por servicio. El estimado se ajusta solo a medida que avanza la jorn
 **Implementado**
 
 - Solicitud de turno: selección de servicio, documento (un desplegable con Cédula V/E o
-  RIF V/E/J/G), nombre y canal de contacto (web, Telegram o correo). Genera un código único por servicio y por día (`A-014`), con posición y
+  RIF V/E/J/G), nombre, PIN de 4 dígitos y canal de contacto (web, Telegram o correo). Genera un código único por servicio y por día (`A-014`), con posición y
   tiempo estimado.
 - No se permite más de un turno activo por documento en el mismo servicio (responde `409` con
   el enlace al turno existente).
@@ -123,7 +123,7 @@ configurado por servicio. El estimado se ajusta solo a medida que avanza la jorn
 - Pantalla pública: último llamado destacado con anuncio por voz, historial de llamados y
   cantidad en espera por servicio.
 - Recuperación del turno: enlace privado, turnos guardados en el dispositivo y búsqueda por
-  cédula o RIF.
+  cédula o RIF con el PIN.
 - Datos semilla: 3 servicios y 2 taquillas.
 - Documentación de la API con OpenAPI/Swagger.
 
@@ -168,12 +168,21 @@ configurado por servicio. El estimado se ajusta solo a medida que avanza la jorn
 | `OPERATOR_ACCESS_PASSWORD`| `Taquilla2026!`                    | Clave inicial de operadores (solo 1er arranque)|
 | `MANAGER_PASSWORD`        | `Encargado2026!`                   | Clave del encargado                            |
 | `SESSION_HOURS`           | `12`                               | Duración de la sesión del operador             |
-| `RATE_LIMIT_PER_MINUTE`   | `120`                              | Peticiones a la API por minuto por IP          |
-| `TICKETS_PER_10_MINUTES`  | `30`                               | Turnos que se pueden pedir por IP cada 10 min  |
+| `RATE_LIMIT_PER_MINUTE`   | `300`                              | Peticiones a la API por minuto por IP          |
+| `WS_MAX_PER_IP`           | `100`                              | Conexiones en vivo simultáneas por IP          |
 | `MAX_FAILED_LOGINS`       | `5`                                | Intentos fallidos de clave antes del bloqueo   |
 | `LOGIN_LOCKOUT_MINUTES`   | `15`                               | Duración del bloqueo por intentos fallidos     |
 | `DATABASE_URL`            | `sqlite:///./data/filacero.db`     | Conexión SQLAlchemy                            |
 | `CORS_ORIGINS`            | `*`                                | Orígenes permitidos, separados por coma        |
+
+**Recursos de terceros** (declarados según la guía del evento)
+
+- Librerías de código abierto: FastAPI, Pydantic, Starlette, Uvicorn, SQLAlchemy, HTTPX,
+  React, React DOM, React Router y Vite.
+- Imágenes de Docker: `python:3.13-slim`, `node:22-alpine`, `nginx:1.27-alpine`.
+- Logo del Gobierno y MinCyT: tomado del instructivo oficial del Hackathon.
+- Tipografías del sistema; sin fuentes ni iconos externos. `/docs` carga Swagger UI desde un CDN.
+- Asistente de inteligencia artificial usado en el desarrollo: Claude Code.
 
 ## Instalación y despliegue
 
@@ -221,7 +230,7 @@ npm run dev        # http://localhost:5173 (proxy hacia el backend en :8000)
 | `/`           | Ciudadano         | Inicio y turnos guardados en el dispositivo          |
 | `/solicitar`  | Ciudadano         | Pedir turno                                          |
 | `/turno/:id`  | Ciudadano         | Estado en vivo del turno y avisos                    |
-| `/consultar`  | Ciudadano         | Recuperar el turno por cédula o RIF                  |
+| `/consultar`  | Ciudadano         | Recuperar el turno con documento y PIN               |
 | `/operador`   | Operador          | Inicio de sesión (taquilla + clave) y panel          |
 | `/encargado`  | Encargado         | Cambiar la clave de acceso de los operadores         |
 | `/pantalla`   | Sala de espera    | Pantalla pública (para un TV, a pantalla completa)   |
@@ -269,7 +278,7 @@ primer arranque. Una vez en marcha, el encargado cambia la clave de operadores d
 4. **Atendido** → **Llamar siguiente** hasta llegar a ese turno: el ciudadano recibe
    "¡Es tu turno! … dirígete a Taquilla 1".
 5. Cierra la pestaña del ciudadano o desactiva la red y vuelve a abrir `/consultar` con su
-   documento: el turno se recupera con el estado actualizado.
+   documento y PIN: el turno se recupera con el estado actualizado.
 6. En `/encargado`, con `Encargado2026!`, cambia la clave de acceso: el operador queda fuera
    y debe entrar con la nueva clave.
 
@@ -280,9 +289,9 @@ La documentación interactiva completa está en `/docs` (Swagger) y en `/openapi
 | Método | Ruta                                    | Descripción                                                     |
 |--------|-----------------------------------------|-----------------------------------------------------------------|
 | GET    | `/api/services`                         | Servicios con cantidad en espera                                |
-| POST   | `/api/tickets`                          | Pedir turno. `409` si ya hay uno activo (incluye `ticket_id`)   |
+| POST   | `/api/tickets`                          | Pedir turno. `409` si ya hay uno activo (`ticket_id` solo con su PIN) |
 | GET    | `/api/tickets/{id}`                     | Estado del turno (posición, espera, atendiendo ahora)           |
-| GET    | `/api/tickets?document_type=CEDULA&document_prefix=V&document_number=12345678` | Turnos activos de un documento |
+| POST   | `/api/tickets/lookup`                   | Turnos activos con documento y PIN                              |
 | GET    | `/api/tickets/{id}/notifications`       | Historial de avisos del turno                                   |
 | POST   | `/api/tickets/{id}/cancel`              | Cancelar un turno en espera                                     |
 | GET    | `/api/counters`                         | Taquillas activas (para el inicio de sesión)                    |
@@ -308,7 +317,8 @@ Ejemplo:
 curl -X POST http://localhost:8080/api/tickets \
   -H "Content-Type: application/json" \
   -d '{"service_id": 1, "document_type": "CEDULA", "document_prefix": "V",
-       "document_number": "12345678", "name": "María Pérez", "contact_channel": "web"}'
+       "document_number": "12345678", "name": "María Pérez", "pin": "4821",
+       "contact_channel": "web"}'
 ```
 
 ```json
@@ -343,12 +353,25 @@ Mensaje de notificación por WebSocket:
   las 12 h y se invalidan todas al cambiar la clave de acceso.
 - **Fuerza bruta**: tras 5 claves incorrectas desde una IP (operador o encargado), esa IP queda
   bloqueada 15 minutos (`429` con `Retry-After`), incluso si luego usa la clave correcta.
-- **Límite de peticiones**: 120 peticiones por minuto a la API y 30 turnos cada 10 minutos
-  por IP.
+- **PIN del turno**: se guarda con `scrypt`. Sin él, conocer una cédula ajena no permite ver
+  ni cancelar su turno. Tras 5 fallos se bloquean la IP y el documento por 15 minutos.
+- **Límite de peticiones**: 300 peticiones por minuto a la API y 100 conexiones en vivo
+  simultáneas por IP.
+- **Cabeceras**: `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options` y
+  `Referrer-Policy` desde nginx.
+- **Cancelación**: el ciudadano cancela su propio turno; el operador marca como *ausente* a
+  quien fue llamado y no se presentó.
+- **CORS abierto (`*`)**: decisión consciente. La sesión viaja en la cabecera `Authorization`,
+  no en cookies, y la aplicación se sirve desde un solo origen. En un despliegue público se
+  restringe con `CORS_ORIGINS`.
+- **API documentada en público**: `/docs` queda abierto porque el reto pide documentación
+  OpenAPI/Swagger. Las rutas de operador siguen exigiendo sesión.
+- **Pendiente para producción**: HTTPS (hoy las claves viajan sin cifrar en la red local) y
+  ejecutar los contenedores con un usuario sin privilegios.
 - **IP real**: nginx sobrescribe `X-Forwarded-For` con la IP del cliente y el backend no se
   publica fuera de Docker, así que la IP no se puede falsificar para saltar los límites.
 - **Datos personales**: el ciudadano ve su turno solo con su enlace privado (UUID) o con su
-  documento; el nombre y el documento solo los ve el operador autenticado.
+  documento y PIN; el documento solo lo ve el operador autenticado.
 
 ### Notificaciones por Telegram (opcional)
 
