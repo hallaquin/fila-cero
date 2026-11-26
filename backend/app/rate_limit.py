@@ -10,7 +10,6 @@ from .config import (
     LOGIN_LOCKOUT_MINUTES,
     MAX_FAILED_LOGINS,
     RATE_LIMIT_PER_MINUTE,
-    TICKETS_PER_10_MINUTES,
 )
 
 
@@ -52,7 +51,6 @@ class SlidingWindow:
 
 
 api_limiter = SlidingWindow(RATE_LIMIT_PER_MINUTE, 60)
-ticket_limiter = SlidingWindow(TICKETS_PER_10_MINUTES, 600)
 # Only failed attempts are counted; reaching the limit locks the IP out for the window.
 failed_login_limiter = SlidingWindow(MAX_FAILED_LOGINS, LOGIN_LOCKOUT_MINUTES * 60)
 
@@ -64,12 +62,6 @@ def client_ip(request: Request) -> str:
 
 def too_many(wait: int, message: str) -> HTTPException:
     return HTTPException(429, message, headers={"Retry-After": str(wait)})
-
-
-def check_ticket_limit(request: Request) -> None:
-    wait = ticket_limiter.hit(client_ip(request))
-    if wait:
-        raise too_many(wait, "Demasiadas solicitudes de turno desde este dispositivo. Intenta más tarde.")
 
 
 def check_login_allowed(request: Request, scope: str) -> str:

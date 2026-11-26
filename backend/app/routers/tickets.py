@@ -6,7 +6,7 @@ from ..database import SessionLocal, get_db
 from ..models import ACTIVE_STATUSES, Notification, Ticket
 from ..notifier import on_queue_changed
 from ..queue_service import QueueError, cancel, create_ticket, ticket_view
-from ..rate_limit import check_pin_allowed, check_ticket_limit, failed_login_limiter
+from ..rate_limit import check_pin_allowed, failed_login_limiter
 from ..realtime import manager
 from ..schemas import DocumentWithPin, NotificationOut, TicketCreate, TicketView
 from ..security import verify_password
@@ -22,7 +22,6 @@ def get_ticket(db: Session, ticket_id: str) -> Ticket:
 
 
 @router.post("", response_model=TicketView, status_code=201,
-             dependencies=[Depends(check_ticket_limit)],
              responses={409: {"description": "Ya existe un turno activo; incluye ticket_id"},
                         429: {"description": "Límite de solicitudes alcanzado"}})
 async def request_ticket(data: TicketCreate, request: Request, db: Session = Depends(get_db)):

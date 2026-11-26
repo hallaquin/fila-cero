@@ -20,7 +20,7 @@ MANAGER_PASSWORD = os.getenv("MANAGER_PASSWORD", "Encargado2026!")
 SESSION_HOURS = float(os.getenv("SESSION_HOURS", "12"))
 
 # Rate limits (per client IP)
-RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "120"))
-TICKETS_PER_10_MINUTES = int(os.getenv("TICKETS_PER_10_MINUTES", "30"))
+# One generous limit: a counter or kiosk shares a single IP for many citizens.
+RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "300"))
 MAX_FAILED_LOGINS = int(os.getenv("MAX_FAILED_LOGINS", "5"))
 LOGIN_LOCKOUT_MINUTES = int(os.getenv("LOGIN_LOCKOUT_MINUTES", "15"))
