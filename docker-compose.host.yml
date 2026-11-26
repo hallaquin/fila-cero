@@ -8,6 +8,7 @@ services:
       network: host
     environment:
       DATABASE_URL: sqlite:////data/filacero.db
+      TZ: ${APP_TIMEZONE:-America/Caracas}  # times are shown as stored
       ALERT_TICKETS_BEFORE: ${ALERT_TICKETS_BEFORE:-3}
       DEFAULT_SERVICE_MINUTES: ${DEFAULT_SERVICE_MINUTES:-5}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
