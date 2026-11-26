@@ -37,16 +37,19 @@ a { color: var(--primary); }
 .topbar-brand { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .gov-logo { height: 34px; width: auto; display: block; }
 .topbar-brand .brand { padding-left: 1rem; border-left: 1px solid rgba(255, 255, 255, 0.3); }
-@media (max-width: 480px) {
-  .gov-logo { height: 26px; }
-  .topbar-brand { gap: 0.6rem; }
-  .topbar-brand .brand { padding-left: 0.6rem; font-size: 1rem; }
-}
 .topbar a { color: #fff; text-decoration: none; }
 .topbar nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
 .topbar nav a { padding: 0.4rem 0.7rem; border-radius: 8px; font-size: 0.95rem; }
 .topbar nav a.active { background: rgba(255, 255, 255, 0.18); }
 .brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.15rem; }
+@media (max-width: 480px) {
+  .gov-logo { height: 24px; }
+  .topbar-brand { gap: 0.6rem; }
+  .topbar-brand .brand { padding-left: 0.6rem; font-size: 1rem; }
+  /* All four links on one row on phones */
+  .topbar nav { width: 100%; flex-wrap: nowrap; gap: 0.15rem; }
+  .topbar nav a { flex: 1; text-align: center; padding: 0.45rem 0.2rem; font-size: 0.85rem; white-space: nowrap; }
+}
 .brand-mark {
   display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 8px;
   background: #fff; color: var(--header); font-weight: 800;
@@ -211,5 +214,12 @@ input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1
 .board .topbar-brand .brand { border-left-color: rgba(255, 255, 255, 0.25); }
 @media (max-width: 800px) {
   .board-body { grid-template-columns: 1fr; padding: 0 1rem 1rem; }
-  .board-head { padding: 1rem; }
+  .board-head { padding: 1rem; flex-wrap: wrap; }
+  .board .gov-logo { height: 30px; }
+  .board-clock { font-size: 1.3rem; }
+  .board-side table { font-size: 1.3rem; }
+}
+@media (max-width: 480px) {
+  /* Logo + brand take the first row; clock and live status share the second. */
+  .board-head .topbar-brand { width: 100%; }
 }
