@@ -206,6 +206,18 @@ Para probar desde un teléfono en la misma red, usa la IP del computador:
 
 Para reiniciar los datos: `docker compose down -v`.
 
+### Si Docker no puede crear la red (Canaima GNU/Linux)
+
+Si al levantar aparece `failed to create network ... iptables failed`, use el archivo que trabaja
+con la red del equipo y no crea redes de Docker:
+
+```bash
+docker compose -f docker-compose.host.yml up --build
+```
+
+La aplicación queda igualmente en <http://localhost:8080>. Para detenerla:
+`docker compose -f docker-compose.host.yml down`. Esta modalidad es solo para Linux.
+
 ### Desarrollo local (sin Docker)
 
 ```bash
