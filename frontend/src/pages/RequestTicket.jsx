@@ -1,0 +1,128 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { api } from "../api.js";
+import { rememberTicket } from "../utils.js";
+
+const CONTACT_HINTS = {
+  web: "",
+  telegram: "Tu chat ID de Telegram",
+  email: "tucorreo@ejemplo.com",
+};
+
+export default function RequestTicket() {
+  const navigate = useNavigate();
+  const [services, setServices] = useState([]);
+  const [form, setForm] = useState({
+    service_id: null, national_id: "", name: "", contact_channel: "web", contact: "",
+  });
+  const [error, setError] = useState(null);
+  const [existingId, setExistingId] = useState(null);
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    api.services().then(setServices).catch((e) => setError(e.message));
+  }, []);
+
+  const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+
+  async function submit(e) {
+    e.preventDefault();
+    setError(null);
+    setExistingId(null);
+    setSending(true);
+    try {
+      const ticket = await api.createTicket(form);
+      rememberTicket(ticket);
+      navigate(`/turno/${ticket.id}`);
+    } catch (err) {
+      setError(err.message);
+      if (err.status === 409) setExistingId(err.body.ticket_id);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <section>
+      <h1>Pedir turno</h1>
+      <form onSubmit={submit} className="card form">
+        <fieldset>
+          <legend>1. ¿Qué trámite vas a realizar?</legend>
+          <div className="service-grid">
+            {services.map((s) => (
+              <label key={s.id} className={`service-option ${form.service_id === s.id ? "selected" : ""}`}>
+                <input
+                  type="radio"
+                  name="service"
+                  checked={form.service_id === s.id}
+                  onChange={() => setForm({ ...form, service_id: s.id })}
+                />
+                <span className="service-prefix">{s.prefix}</span>
+                <span>
+                  <strong>{s.name}</strong>
+                  <small>{s.description}</small>
+                  <small className="muted">{s.waiting} en espera</small>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. Tus datos</legend>
+          <label>
+            Cédula de identidad
+            <input
+              inputMode="numeric"
+              required
+              placeholder="12345678"
+              value={form.national_id}
+              onChange={update("national_id")}
+            />
+          </label>
+          <label>
+            Nombre y apellido
+            <input required minLength={2} value={form.name} onChange={update("name")} />
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. ¿Cómo te avisamos?</legend>
+          <div className="segmented">
+            {[["web", "Solo en esta página"], ["telegram", "Telegram"], ["email", "Correo"]].map(([v, l]) => (
+              <label key={v} className={form.contact_channel === v ? "selected" : ""}>
+                <input
+                  type="radio"
+                  name="channel"
+                  checked={form.contact_channel === v}
+                  onChange={() => setForm({ ...form, contact_channel: v, contact: "" })}
+                />
+                {l}
+              </label>
+            ))}
+          </div>
+          {form.contact_channel !== "web" && (
+            <input
+              required
+              type={form.contact_channel === "email" ? "email" : "text"}
+              placeholder={CONTACT_HINTS[form.contact_channel]}
+              value={form.contact}
+              onChange={update("contact")}
+            />
+          )}
+        </fieldset>
+
+        {error && (
+          <div className="alert alert-danger">
+            {error}
+            {existingId && <> · <Link to={`/turno/${existingId}`}>Ver mi turno</Link></>}
+          </div>
+        )}
+
+        <button className="btn btn-primary btn-lg" disabled={!form.service_id || sending}>
+          {sending ? "Generando…" : "Obtener turno"}
+        </button>
+      </form>
+    </section>
+  );
+}
