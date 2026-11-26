@@ -96,3 +96,22 @@ class Notification(Base):
     kind: Mapped[str] = mapped_column(String(20))  # UPCOMING | CALLED | RECALLED
     message: Mapped[str] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class Setting(Base):
+    __tablename__ = "settings"
+
+    key: Mapped[str] = mapped_column(String(50), primary_key=True)
+    value: Mapped[str] = mapped_column(String(255))
+
+
+class OperatorSession(Base):
+    __tablename__ = "operator_sessions"
+
+    # Only the SHA-256 of the token is stored, so a DB leak does not expose live sessions.
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    counter_id: Mapped[int] = mapped_column(ForeignKey("counters.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+
+    counter: Mapped[Counter] = relationship()

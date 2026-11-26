@@ -12,3 +12,9 @@ DEFAULT_SERVICE_MINUTES = float(os.getenv("DEFAULT_SERVICE_MINUTES", "5"))
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 
 CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()]
+
+# Initial operator access password (stored hashed on first start; the manager can change it).
+OPERATOR_ACCESS_PASSWORD = os.getenv("OPERATOR_ACCESS_PASSWORD", "Taquilla2026!")
+# Manager password, used only to change the operator access password.
+MANAGER_PASSWORD = os.getenv("MANAGER_PASSWORD", "Encargado2026!")
+SESSION_HOURS = float(os.getenv("SESSION_HOURS", "12"))
