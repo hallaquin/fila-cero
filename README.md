@@ -15,9 +15,10 @@ atención, ver en tiempo real cuántas personas tiene delante y recibir un aviso
 turno está próximo y cuando es llamado, indicando la taquilla. Así puede esperar fuera de la
 oficina y llegar a tiempo.
 
-Los operadores de taquilla llaman al siguiente turno, lo re-llaman, lo marcan como atendido
-o ausente desde un panel web, y una pantalla pública para la sala de espera muestra los
-últimos llamados con anuncio por voz.
+Los operadores entran al panel con una clave de acceso y eligen su taquilla al iniciar
+sesión; desde ahí llaman al siguiente turno, lo re-llaman, lo marcan como atendido o ausente.
+Un encargado, con una clave distinta, es quien define la clave de acceso de los operadores.
+Una pantalla pública para la sala de espera muestra los últimos llamados con anuncio por voz.
 
 ### Arquitectura
 
@@ -101,10 +102,10 @@ configurado por servicio. El estimado se ajusta solo a medida que avanza la jorn
 
 **Implementado**
 
-- Solicitud de turno: selección de servicio, cédula, nombre y canal de contacto (web,
-  Telegram o correo). Genera un código único por servicio y por día (`A-014`), con posición y
+- Solicitud de turno: selección de servicio, documento (un desplegable con Cédula V/E o
+  RIF V/E/J/G), nombre y canal de contacto (web, Telegram o correo). Genera un código único por servicio y por día (`A-014`), con posición y
   tiempo estimado.
-- No se permite más de un turno activo por cédula en el mismo servicio (responde `409` con
+- No se permite más de un turno activo por documento en el mismo servicio (responde `409` con
   el enlace al turno existente).
 - Vista del ciudadano en tiempo real: su número, el turno que se está atendiendo, cuántas
   personas tiene delante, el tiempo estimado y el estado.
@@ -113,19 +114,23 @@ configurado por servicio. El estimado se ajusta solo a medida que avanza la jorn
   historial de avisos por turno.
 - Telegram real si se configura `TELEGRAM_BOT_TOKEN`; el correo está simulado (se registra
   en el log del backend).
-- Panel del operador: elegir taquilla, llamar siguiente, re-llamar, marcar atendido y marcar
-  ausente.
+- Panel del operador protegido con clave de acceso; la taquilla se elige al iniciar sesión.
+  Acciones: llamar siguiente, re-llamar, marcar atendido y marcar ausente.
+- Pantalla del encargado: con su propia clave cambia la clave de acceso de los operadores
+  (cierra todas las sesiones abiertas).
+- Seguridad: claves guardadas con hash `scrypt` y sal, tokens de sesión con expiración,
+  límite de peticiones por IP y bloqueo temporal ante intentos de fuerza bruta.
 - Pantalla pública: último llamado destacado con anuncio por voz, historial de llamados y
   cantidad en espera por servicio.
 - Recuperación del turno: enlace privado, turnos guardados en el dispositivo y búsqueda por
-  cédula.
+  cédula o RIF.
 - Datos semilla: 3 servicios y 2 taquillas.
 - Documentación de la API con OpenAPI/Swagger.
 
 **Fuera de alcance / limitaciones**
 
-- El panel del operador no tiene autenticación (para producción se agregaría inicio de
-  sesión por funcionario).
+- Una sola clave de acceso compartida por los operadores (no hay usuarios individuales).
+- El límite de peticiones se guarda en memoria: se reinicia al reiniciar el backend.
 - No hay pantalla de administración para crear servicios o taquillas; se definen en el seed.
 - SQLite con un solo proceso del backend. Para varias instancias habría que pasar a
   PostgreSQL y a un bus de mensajes (por ejemplo, Redis pub/sub) para los WebSocket.
@@ -147,6 +152,7 @@ configurado por servicio. El estimado se ajusta solo a medida que avanza la jorn
 | Capa          | Tecnología                                              |
 |---------------|---------------------------------------------------------|
 | Backend       | Python, FastAPI, SQLAlchemy 2, Uvicorn, WebSockets      |
+| Seguridad     | scrypt (hashlib), tokens de sesión, rate limiting por IP |
 | Base de datos | SQLite (archivo en un volumen de Docker)                |
 | Frontend      | React 19, React Router 7, Vite 6                        |
 | Servidor web  | nginx (sirve la app y hace de proxy de `/api` y `/ws`)  |
@@ -159,6 +165,13 @@ configurado por servicio. El estimado se ajusta solo a medida que avanza la jorn
 | `ALERT_TICKETS_BEFORE`    | `3`                                | Turnos de anticipación para la alerta          |
 | `DEFAULT_SERVICE_MINUTES` | `5`                                | Minutos por atención sin historial             |
 | `TELEGRAM_BOT_TOKEN`      | *(vacío)*                          | Token del bot para enviar avisos por Telegram  |
+| `OPERATOR_ACCESS_PASSWORD`| `Taquilla2026!`                    | Clave inicial de operadores (solo 1er arranque)|
+| `MANAGER_PASSWORD`        | `Encargado2026!`                   | Clave del encargado                            |
+| `SESSION_HOURS`           | `12`                               | Duración de la sesión del operador             |
+| `RATE_LIMIT_PER_MINUTE`   | `120`                              | Peticiones a la API por minuto por IP          |
+| `TICKETS_PER_10_MINUTES`  | `30`                               | Turnos que se pueden pedir por IP cada 10 min  |
+| `MAX_FAILED_LOGINS`       | `5`                                | Intentos fallidos de clave antes del bloqueo   |
+| `LOGIN_LOCKOUT_MINUTES`   | `15`                               | Duración del bloqueo por intentos fallidos     |
 | `DATABASE_URL`            | `sqlite:///./data/filacero.db`     | Conexión SQLAlchemy                            |
 | `CORS_ORIGINS`            | `*`                                | Orígenes permitidos, separados por coma        |
 
@@ -209,7 +222,8 @@ npm run dev        # http://localhost:5173 (proxy hacia el backend en :8000)
 | `/solicitar`  | Ciudadano         | Pedir turno                                          |
 | `/turno/:id`  | Ciudadano         | Estado en vivo del turno y avisos                    |
 | `/consultar`  | Ciudadano         | Recuperar el turno por cédula                        |
-| `/operador`   | Operador          | Panel de taquilla                                    |
+| `/operador`   | Operador          | Inicio de sesión (taquilla + clave) y panel          |
+| `/encargado`  | Encargado         | Cambiar la clave de acceso de los operadores         |
 | `/pantalla`   | Sala de espera    | Pantalla pública (para un TV, a pantalla completa)   |
 
 ### Datos de prueba
@@ -227,20 +241,37 @@ El seed se carga automáticamente la primera vez que arranca el backend:
 | Taquilla 1 | 1            | A, C    |
 | Taquilla 2 | 2            | A, B    |
 
-No hacen falta credenciales. Se puede usar cualquier cédula de 5 a 10 dígitos, por ejemplo
-`12345678`, `23456789` o `34567890`.
+**Credenciales de prueba**
+
+| Rol       | Clave            | Dónde                    |
+|-----------|------------------|--------------------------|
+| Operador  | `Taquilla2026!`  | `/operador`              |
+| Encargado | `Encargado2026!` | `/encargado`             |
+
+Se cambian con las variables `OPERATOR_ACCESS_PASSWORD` y `MANAGER_PASSWORD` antes del
+primer arranque. Una vez en marcha, el encargado cambia la clave de operadores desde
+`/encargado`.
+
+**Documentos de prueba**: el ciudadano no necesita credenciales.
+
+| Tipo     | Prefijos   | Formato                     | Ejemplo        |
+|----------|------------|-----------------------------|----------------|
+| Cédula   | V, E       | 5 a 9 dígitos               | V-12345678     |
+| RIF      | V, E, J, G | 9 dígitos (8 + verificador) | J-31234567-8   |
 
 **Recorrido de demostración**
 
 1. Abre `/pantalla` en una ventana (la "TV").
-2. En otra ventana o en el teléfono, pide 4 o 5 turnos de *Información General* con cédulas
-   distintas y deja abierto el último (`/turno/...`).
-3. En `/operador` elige *Taquilla 1* → **Llamar siguiente**. La pantalla anuncia el turno y,
+2. En otra ventana o en el teléfono, pide 4 o 5 turnos de *Información General* con
+   documentos distintos y deja abierto el último (`/turno/...`).
+3. En `/operador` elige *Taquilla 1*, ingresa la clave `Taquilla2026!` → **Llamar siguiente**. La pantalla anuncia el turno y,
    cuando al último le quedan 3 personas delante, su teléfono muestra el aviso de proximidad.
 4. **Atendido** → **Llamar siguiente** hasta llegar a ese turno: el ciudadano recibe
    "¡Es tu turno! … dirígete a Taquilla 1".
 5. Cierra la pestaña del ciudadano o desactiva la red y vuelve a abrir `/consultar` con su
-   cédula: el turno se recupera con el estado actualizado.
+   documento: el turno se recupera con el estado actualizado.
+6. En `/encargado`, con `Encargado2026!`, cambia la clave de acceso: el operador queda fuera
+   y debe entrar con la nueva clave.
 
 ### Endpoints principales
 
@@ -251,25 +282,33 @@ La documentación interactiva completa está en `/docs` (Swagger) y en `/openapi
 | GET    | `/api/services`                         | Servicios con cantidad en espera                                |
 | POST   | `/api/tickets`                          | Pedir turno. `409` si ya hay uno activo (incluye `ticket_id`)   |
 | GET    | `/api/tickets/{id}`                     | Estado del turno (posición, espera, atendiendo ahora)           |
-| GET    | `/api/tickets?national_id=12345678`     | Turnos activos de una cédula                                    |
+| GET    | `/api/tickets?document_type=CEDULA&document_prefix=V&document_number=12345678` | Turnos activos de un documento |
 | GET    | `/api/tickets/{id}/notifications`       | Historial de avisos del turno                                   |
 | POST   | `/api/tickets/{id}/cancel`              | Cancelar un turno en espera                                     |
-| GET    | `/api/counters`                         | Taquillas y servicios que atienden                              |
-| GET    | `/api/counters/{id}`                    | Turno en atención y cola de la taquilla                         |
-| POST   | `/api/counters/{id}/call-next`          | Llamar al siguiente turno                                       |
-| POST   | `/api/counters/{id}/recall`             | Re-llamar el turno actual                                       |
-| POST   | `/api/counters/{id}/serve`              | Marcar como atendido                                            |
-| POST   | `/api/counters/{id}/absent`             | Marcar como ausente                                             |
+| GET    | `/api/counters`                         | Taquillas activas (para el inicio de sesión)                    |
+| POST   | `/api/auth/login`                       | `{counter_id, password}` → token de sesión del operador         |
+| GET    | `/api/auth/me`                          | 🔒 Sesión actual                                                |
+| POST   | `/api/auth/logout`                      | 🔒 Cerrar sesión                                                |
+| POST   | `/api/auth/access-password`             | `{manager_password, new_password}` → cambia la clave de acceso  |
+| GET    | `/api/operator/counter`                 | 🔒 Turno en atención y cola de la taquilla de la sesión         |
+| POST   | `/api/operator/call-next`               | 🔒 Llamar al siguiente turno                                    |
+| POST   | `/api/operator/recall`                  | 🔒 Re-llamar el turno actual                                    |
+| POST   | `/api/operator/serve`                   | 🔒 Marcar como atendido                                         |
+| POST   | `/api/operator/absent`                  | 🔒 Marcar como ausente                                          |
 | GET    | `/api/board`                            | Últimos llamados y espera por servicio                          |
 | WS     | `/ws/tickets/{id}`                      | Mensajes `status` y `notification` de un turno                  |
 | WS     | `/ws/board`                             | Mensaje `board` en cada cambio de la cola                       |
+
+🔒 = requiere `Authorization: Bearer <token>` obtenido en `/api/auth/login`. La taquilla
+se toma de la sesión, así que un operador solo puede actuar sobre la suya.
 
 Ejemplo:
 
 ```bash
 curl -X POST http://localhost:8080/api/tickets \
   -H "Content-Type: application/json" \
-  -d '{"service_id": 1, "national_id": "12345678", "name": "María Pérez", "contact_channel": "web"}'
+  -d '{"service_id": 1, "document_type": "CEDULA", "document_prefix": "V",
+       "document_number": "12345678", "name": "María Pérez", "contact_channel": "web"}'
 ```
 
 ```json
@@ -295,6 +334,21 @@ Mensaje de notificación por WebSocket:
 { "type": "notification",
   "data": { "kind": "CALLED", "message": "¡Es tu turno! A-001, dirígete a Taquilla 1.", "created_at": "…" } }
 ```
+
+### Seguridad
+
+- **Claves**: nunca se guardan en texto plano; se almacenan con `scrypt` (sal aleatoria por
+  clave) y se comparan en tiempo constante.
+- **Sesiones**: token aleatorio de 256 bits; en la base solo se guarda su SHA-256. Expiran a
+  las 12 h y se invalidan todas al cambiar la clave de acceso.
+- **Fuerza bruta**: tras 5 claves incorrectas desde una IP (operador o encargado), esa IP queda
+  bloqueada 15 minutos (`429` con `Retry-After`), incluso si luego usa la clave correcta.
+- **Límite de peticiones**: 120 peticiones por minuto a la API y 30 turnos cada 10 minutos
+  por IP.
+- **IP real**: nginx sobrescribe `X-Forwarded-For` con la IP del cliente y el backend no se
+  publica fuera de Docker, así que la IP no se puede falsificar para saltar los límites.
+- **Datos personales**: el ciudadano ve su turno solo con su enlace privado (UUID) o con su
+  documento; el nombre y el documento solo los ve el operador autenticado.
 
 ### Notificaciones por Telegram (opcional)
 
