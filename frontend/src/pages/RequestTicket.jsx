@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import { rememberTicket } from "../utils.js";
+import PinInput from "../components/PinInput.jsx";
 import DocumentInput, { EMPTY_DOCUMENT, toApiDocument } from "../components/DocumentInput.jsx";
 
 const CONTACT_HINTS = {
@@ -14,7 +15,7 @@ export default function RequestTicket() {
   const navigate = useNavigate();
   const [services, setServices] = useState([]);
   const [form, setForm] = useState({
-    service_id: null, idDocument: EMPTY_DOCUMENT, name: "", contact_channel: "web", contact: "",
+    service_id: null, idDocument: EMPTY_DOCUMENT, name: "", pin: "", contact_channel: "web", contact: "",
   });
   const [error, setError] = useState(null);
   const [existingId, setExistingId] = useState(null);
@@ -38,7 +39,7 @@ export default function RequestTicket() {
       navigate(`/turno/${ticket.id}`);
     } catch (err) {
       setError(err.message);
-      if (err.status === 409) setExistingId(err.body.ticket_id);
+      if (err.status === 409) setExistingId(err.body.ticket_id); // only sent if the PIN matches
     } finally {
       setSending(false);
     }
@@ -77,6 +78,8 @@ export default function RequestTicket() {
             Nombre y apellido
             <input required minLength={2} value={form.name} onChange={update("name")} />
           </label>
+          <PinInput label="Cree un PIN de 4 dígitos" value={form.pin} onChange={(pin) => setForm({ ...form, pin })} />
+          <small className="muted">Lo necesitará para recuperar su turno desde otro teléfono.</small>
         </fieldset>
 
         <fieldset>

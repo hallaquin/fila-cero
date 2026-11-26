@@ -3,10 +3,12 @@ import { Link } from "react-router-dom";
 import { api } from "../api.js";
 import { rememberTicket, savedTickets } from "../utils.js";
 import StatusBadge from "../components/StatusBadge.jsx";
+import PinInput from "../components/PinInput.jsx";
 import DocumentInput, { EMPTY_DOCUMENT, toApiDocument } from "../components/DocumentInput.jsx";
 
 export default function FindTicket() {
   const [idDocument, setIdDocument] = useState(EMPTY_DOCUMENT);
+  const [pin, setPin] = useState("");
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
   const saved = savedTickets();
@@ -15,10 +17,11 @@ export default function FindTicket() {
     e.preventDefault();
     setError(null);
     try {
-      const tickets = await api.findTickets(toApiDocument(idDocument));
+      const tickets = await api.findTickets({ ...toApiDocument(idDocument), pin });
       tickets.forEach(rememberTicket);
       setResults(tickets);
     } catch (err) {
+      setResults(null);
       setError(err.message);
     }
   }
@@ -28,6 +31,7 @@ export default function FindTicket() {
       <h1>Consultar mi turno</h1>
       <form onSubmit={search} className="card form inline-form">
         <DocumentInput value={idDocument} onChange={setIdDocument} />
+        <PinInput value={pin} onChange={setPin} />
         <button className="btn btn-primary">Buscar</button>
       </form>
 
