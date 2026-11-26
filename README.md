@@ -421,3 +421,4 @@ Mensaje de notificación por WebSocket:
 ## Presentación
 
 - [Diapositivas en PDF](docs/presentacion.pdf) ([versión editable](docs/presentacion.pptx))
+- Generadas con python-pptx y LibreOffice, con asistencia de Claude Code.
