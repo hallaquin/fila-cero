@@ -16,9 +16,12 @@ export default function App() {
   return (
     <>
       <header className="topbar">
-        <NavLink to="/" className="brand">
-          <span className="brand-mark">0</span> Fila Cero
-        </NavLink>
+        <div className="topbar-brand">
+          <img src="/logo-gob-mincyt.png" alt="República Bolivariana de Venezuela · Ministerio del Poder Popular para Ciencia y Tecnología" className="gov-logo" />
+          <NavLink to="/" className="brand">
+            <span className="brand-mark">0</span> Fila Cero
+          </NavLink>
+        </div>
         <nav>
           <NavLink to="/solicitar">Pedir turno</NavLink>
           <NavLink to="/consultar">Mi turno</NavLink>

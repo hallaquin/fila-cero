@@ -44,7 +44,10 @@ export default function Board() {
   return (
     <div className="board">
       <header className="board-head">
-        <span className="brand"><span className="brand-mark">0</span> Fila Cero</span>
+        <span className="topbar-brand">
+          <img src="/logo-gob-mincyt.png" alt="República Bolivariana de Venezuela · Ministerio del Poder Popular para Ciencia y Tecnología" className="gov-logo" />
+          <span className="brand"><span className="brand-mark">0</span> Fila Cero</span>
+        </span>
         <span className="board-clock">{clock.toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit" })}</span>
         <ConnectionDot connected={connected} />
       </header>
