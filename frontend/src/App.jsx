@@ -5,6 +5,7 @@ import MyTicket from "./pages/MyTicket.jsx";
 import FindTicket from "./pages/FindTicket.jsx";
 import Operator from "./pages/Operator.jsx";
 import Board from "./pages/Board.jsx";
+import Manager from "./pages/Manager.jsx";
 
 export default function App() {
   const { pathname } = useLocation();
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/turno/:id" element={<MyTicket />} />
           <Route path="/consultar" element={<FindTicket />} />
           <Route path="/operador" element={<Operator />} />
+          <Route path="/encargado" element={<Manager />} />
           <Route path="*" element={<p>Página no encontrada.</p>} />
         </Routes>
       </main>
