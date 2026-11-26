@@ -1,16 +1,15 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import SessionLocal, get_db
 from ..models import ACTIVE_STATUSES, Notification, Ticket
 from ..notifier import on_queue_changed
-from ..queue_service import cancel, create_ticket, ticket_view
-from ..rate_limit import check_ticket_limit
+from ..queue_service import QueueError, cancel, create_ticket, ticket_view
+from ..rate_limit import check_pin_allowed, check_ticket_limit, failed_login_limiter
 from ..realtime import manager
-from ..schemas import Document, NotificationOut, TicketCreate, TicketView
+from ..schemas import DocumentWithPin, NotificationOut, TicketCreate, TicketView
+from ..security import verify_password
 
 router = APIRouter(prefix="/api/tickets", tags=["Ciudadano"])
 
@@ -26,22 +25,36 @@ def get_ticket(db: Session, ticket_id: str) -> Ticket:
              dependencies=[Depends(check_ticket_limit)],
              responses={409: {"description": "Ya existe un turno activo; incluye ticket_id"},
                         429: {"description": "Límite de solicitudes alcanzado"}})
-async def request_ticket(data: TicketCreate, db: Session = Depends(get_db)):
+async def request_ticket(data: TicketCreate, request: Request, db: Session = Depends(get_db)):
     """Request a ticket. Returns code, position and estimated wait."""
-    ticket = create_ticket(db, data)
+    pin_keys = check_pin_allowed(request, data.document_id)
+    try:
+        ticket = create_ticket(db, data)
+    except QueueError as e:
+        if e.status_code == 409 and not e.ticket_id:  # wrong PIN for an existing ticket
+            for key in pin_keys:
+                failed_login_limiter.add(key)
+        raise
     await on_queue_changed(db)
     db.refresh(ticket)
     return ticket_view(db, ticket)
 
 
-@router.get("", response_model=list[TicketView])
-def find_by_document(document: Annotated[Document, Query()], db: Session = Depends(get_db)):
-    """Recover active tickets by cédula/RIF (e.g. after losing the link or connection)."""
-    tickets = db.scalars(
+@router.post("/lookup", response_model=list[TicketView])
+def lookup(data: DocumentWithPin, request: Request, db: Session = Depends(get_db)):
+    """Recover active tickets with document + PIN (e.g. after losing the link or connection)."""
+    pin_keys = check_pin_allowed(request, data.document_id)
+    active = db.scalars(
         select(Ticket)
-        .where(Ticket.document_id == document.document_id, Ticket.status.in_(ACTIVE_STATUSES))
+        .where(Ticket.document_id == data.document_id, Ticket.status.in_(ACTIVE_STATUSES))
         .order_by(Ticket.created_at)
     )
+    tickets = [t for t in active if verify_password(data.pin, t.pin_hash)]
+    if not tickets:
+        for key in pin_keys:
+            failed_login_limiter.add(key)
+        # Same answer whether the document has a ticket or not.
+        raise HTTPException(401, "Documento o PIN incorrectos")
     return [ticket_view(db, t) for t in tickets]
 
 

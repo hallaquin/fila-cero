@@ -74,6 +74,7 @@ class Ticket(Base):
     document_type: Mapped[str] = mapped_column(String(10))  # CEDULA | RIF
     document_id: Mapped[str] = mapped_column(String(20), index=True)  # V-12345678 | J-12345678-9
     name: Mapped[str] = mapped_column(String(100))
+    pin_hash: Mapped[str] = mapped_column(String(255))
     contact_channel: Mapped[str] = mapped_column(String(20), default="web")
     contact: Mapped[str] = mapped_column(String(100), default="")
 

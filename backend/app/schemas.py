@@ -62,7 +62,18 @@ class Document(BaseModel):
         return f"{self.document_prefix}-{n}"
 
 
-class TicketCreate(Document):
+class DocumentWithPin(Document):
+    pin: str = Field(max_length=4, examples=["4821"])
+
+    @field_validator("pin")
+    @classmethod
+    def four_digits(cls, v: str) -> str:
+        if len(v) != 4 or not v.isdigit():
+            raise ValueError("El PIN debe tener 4 dígitos")
+        return v
+
+
+class TicketCreate(DocumentWithPin):
     service_id: int
     name: str = Field(min_length=2, max_length=100)
     contact_channel: Literal["web", "telegram", "email"] = "web"

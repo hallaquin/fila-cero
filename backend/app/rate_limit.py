@@ -81,6 +81,15 @@ def check_login_allowed(request: Request, scope: str) -> str:
     return key
 
 
+def check_pin_allowed(request: Request, document_id: str) -> list[str]:
+    """PINs are short, so failures lock both the client IP and the document."""
+    keys = [f"pin-ip:{client_ip(request)}", f"pin-doc:{document_id}"]
+    wait = max(failed_login_limiter.retry_after(k) for k in keys)
+    if wait:
+        raise too_many(wait, f"Demasiados intentos de PIN. Intenta de nuevo en {(wait + 59) // 60} min.")
+    return keys
+
+
 class ApiRateLimitMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
         if request.url.path.startswith("/api/"):

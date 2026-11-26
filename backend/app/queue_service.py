@@ -15,6 +15,7 @@ from .models import (
     TicketStatus,
     now,
 )
+from .security import hash_password, verify_password
 from .schemas import Board, BoardCall, ServiceOut, ServiceWithQueue, TicketCreate, TicketView
 
 
@@ -43,10 +44,12 @@ def create_ticket(db: Session, data: TicketCreate) -> Ticket:
 
     existing = find_active_ticket(db, data.document_id, service.id)
     if existing:
+        # The private link is only given back to whoever knows the ticket's PIN.
+        owner = verify_password(data.pin, existing.pin_hash)
         raise QueueError(
-            f"Ya tienes un turno activo ({existing.code}) para este servicio",
+            "Ya existe un turno activo para este documento en este servicio",
             409,
-            ticket_id=existing.id,
+            ticket_id=existing.id if owner else None,
         )
 
     # Numbering restarts every day per service: A-001, A-002, ...
@@ -65,6 +68,7 @@ def create_ticket(db: Session, data: TicketCreate) -> Ticket:
         document_type=data.document_type,
         document_id=data.document_id,
         name=data.name,
+        pin_hash=hash_password(data.pin),
         contact_channel=data.contact_channel,
         contact=data.contact.strip(),
     )
