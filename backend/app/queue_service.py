@@ -170,13 +170,6 @@ def current_ticket(db: Session, counter: Counter) -> Ticket | None:
     )
 
 
-def get_counter(db: Session, counter_id: int) -> Counter:
-    counter = db.get(Counter, counter_id)
-    if not counter:
-        raise QueueError("Taquilla no encontrada", 404)
-    return counter
-
-
 def call_next(db: Session, counter: Counter) -> Ticket:
     if current_ticket(db, counter):
         raise QueueError("Cierra el turno actual (atendido o ausente) antes de llamar al siguiente", 409)

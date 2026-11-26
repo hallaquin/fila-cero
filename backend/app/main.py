@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 
 from .config import CORS_ORIGINS
 from .queue_service import QueueError
-from .routers import counters, public, tickets
+from .routers import auth, counters, public, tickets
 from .seed import seed
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -50,5 +50,7 @@ def health():
 app.include_router(public.router)
 app.include_router(tickets.router)
 app.include_router(counters.router)
+app.include_router(counters.operator)
+app.include_router(auth.router)
 app.include_router(public.ws_router)
 app.include_router(tickets.ws_router)

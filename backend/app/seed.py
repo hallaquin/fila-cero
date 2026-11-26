@@ -1,6 +1,7 @@
 """Seed data: 3 services and 2 counters. Runs on startup if the database is empty."""
 from sqlalchemy import select
 
+from .auth import ensure_passwords
 from .database import Base, SessionLocal, engine
 from .models import Counter, Service
 
@@ -8,6 +9,7 @@ from .models import Counter, Service
 def seed() -> None:
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
+        ensure_passwords(db)
         if db.scalar(select(Service).limit(1)):
             return
 
