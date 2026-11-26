@@ -221,6 +221,17 @@ Para probar desde un teléfono en la misma red, usa la IP del computador:
 
 Para reiniciar los datos: `docker compose down -v`.
 
+### Datos de demostración
+
+Con el sistema en marcha, este comando carga datos ficticios (turnos en espera y dos taquillas atendiendo).
+Requiere Python 3 en el equipo:
+
+```bash
+python3 scripts/demo_data.py
+```
+
+Para empezar de cero: `docker compose down -v` y volver a levantar.
+
 ### Si Docker no puede crear la red (Canaima GNU/Linux)
 
 Si al levantar aparece `failed to create network ... iptables failed`, use el archivo que trabaja
