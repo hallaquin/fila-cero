@@ -11,6 +11,8 @@ DEFAULT_SERVICE_MINUTES = float(os.getenv("DEFAULT_SERVICE_MINUTES", "5"))
 # When set, notifications are also sent to citizens whose contact is a Telegram chat_id.
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 
+# "*" is acceptable here: auth uses a Bearer header, never cookies, and nginx serves the app
+# and the API from one origin. Set CORS_ORIGINS to specific domains for a public deployment.
 CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()]
 
 # Initial operator access password (stored hashed on first start; the manager can change it).
