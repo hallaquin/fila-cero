@@ -417,3 +417,7 @@ Mensaje de notificación por WebSocket:
 2. El ciudadano le escribe al bot y obtiene su *chat ID* (por ejemplo, con @userinfobot).
 3. Al pedir el turno elige "Telegram" e ingresa su chat ID; los avisos le llegarán también
    por ese medio.
+
+## Presentación
+
+- [Diapositivas en PDF](docs/presentacion.pdf) ([versión editable](docs/presentacion.pptx))
