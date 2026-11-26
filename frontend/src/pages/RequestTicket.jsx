@@ -7,8 +7,8 @@ import DocumentInput, { EMPTY_DOCUMENT, toApiDocument } from "../components/Docu
 
 const CONTACT_HINTS = {
   web: "",
-  telegram: "Tu chat ID de Telegram",
-  email: "tucorreo@ejemplo.com",
+  telegram: "Su chat ID de Telegram",
+  email: "correo@ejemplo.com",
 };
 
 export default function RequestTicket() {
@@ -50,7 +50,7 @@ export default function RequestTicket() {
       <h1>Pedir turno</h1>
       <form onSubmit={submit} className="card form">
         <fieldset>
-          <legend>1. ¿Qué trámite vas a realizar?</legend>
+          <legend>1. ¿Qué trámite va a realizar?</legend>
           <div className="service-grid">
             {services.map((s) => (
               <label key={s.id} className={`service-option ${form.service_id === s.id ? "selected" : ""}`}>
@@ -72,7 +72,7 @@ export default function RequestTicket() {
         </fieldset>
 
         <fieldset>
-          <legend>2. Tus datos</legend>
+          <legend>2. Sus datos</legend>
           <DocumentInput value={form.idDocument} onChange={(idDocument) => setForm({ ...form, idDocument })} />
           <label>
             Nombre y apellido
@@ -83,7 +83,7 @@ export default function RequestTicket() {
         </fieldset>
 
         <fieldset>
-          <legend>3. ¿Cómo te avisamos?</legend>
+          <legend>3. ¿Cómo desea recibir el aviso?</legend>
           <div className="segmented">
             {[["web", "Solo en esta página"], ["telegram", "Telegram"], ["email", "Correo"]].map(([v, l]) => (
               <label key={v} className={form.contact_channel === v ? "selected" : ""}>

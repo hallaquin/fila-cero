@@ -69,7 +69,7 @@ def check_login_allowed(request: Request, scope: str) -> str:
     wait = failed_login_limiter.retry_after(key)
     if wait:
         minutes = (wait + 59) // 60
-        raise too_many(wait, f"Demasiados intentos fallidos. Intenta de nuevo en {minutes} min.")
+        raise too_many(wait, f"Demasiados intentos fallidos. Intente de nuevo en {minutes} min.")
     return key
 
 
@@ -78,7 +78,7 @@ def check_pin_allowed(request: Request, document_id: str) -> list[str]:
     keys = [f"pin-ip:{client_ip(request)}", f"pin-doc:{document_id}"]
     wait = max(failed_login_limiter.retry_after(k) for k in keys)
     if wait:
-        raise too_many(wait, f"Demasiados intentos de PIN. Intenta de nuevo en {(wait + 59) // 60} min.")
+        raise too_many(wait, f"Demasiados intentos de PIN. Intente de nuevo en {(wait + 59) // 60} min.")
     return keys
 
 
@@ -88,7 +88,7 @@ class ApiRateLimitMiddleware(BaseHTTPMiddleware):
             wait = api_limiter.hit(client_ip(request))
             if wait:
                 return JSONResponse(
-                    {"detail": "Demasiadas peticiones. Espera un momento."},
+                    {"detail": "Demasiadas peticiones. Espere un momento."},
                     status_code=429,
                     headers={"Retry-After": str(wait)},
                 )

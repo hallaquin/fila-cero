@@ -16,13 +16,13 @@ def build_message(db: Session, ticket: Ticket, kind: str) -> str:
     if kind == "UPCOMING":
         ahead = people_ahead(db, ticket)
         if ahead == 0:
-            return f"Tu turno {ticket.code} es el siguiente. Acércate a la oficina."
+            return f"Su turno {ticket.code} es el siguiente. Acérquese a la oficina."
         persons = "persona" if ahead == 1 else "personas"
-        return f"Tu turno {ticket.code} está próximo: hay {ahead} {persons} delante. Acércate a la oficina."
+        return f"Su turno {ticket.code} está próximo: hay {ahead} {persons} delante. Acérquese a la oficina."
     counter = ticket.counter.name if ticket.counter else "la taquilla"
     if kind == "RECALLED":
         return f"Último llamado: turno {ticket.code}, por favor dirígete a {counter}."
-    return f"¡Es tu turno! {ticket.code}, dirígete a {counter}."
+    return f"¡Es su turno! {ticket.code}, diríjase a {counter}."
 
 
 async def send_telegram(chat_id: str, text: str) -> None:

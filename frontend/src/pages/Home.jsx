@@ -6,10 +6,10 @@ export default function Home() {
 
   return (
     <section className="home">
-      <h1>Haz tu fila sin estar en la fila</h1>
+      <h1>Haga su fila sin estar en la fila</h1>
       <p className="lead">
-        Pide tu turno desde el teléfono, sigue el avance en tiempo real y te avisamos cuando
-        estés por ser atendido.
+        Pida su turno desde el teléfono, siga el avance en tiempo real y reciba un aviso cuando
+        esté por ser atendido.
       </p>
 
       <div className="home-actions">
@@ -19,7 +19,7 @@ export default function Home() {
 
       {saved.length > 0 && (
         <div className="card">
-          <h2>Tus turnos en este dispositivo</h2>
+          <h2>Sus turnos en este dispositivo</h2>
           <ul className="link-list">
             {saved.map((t) => (
               <li key={t.id}>

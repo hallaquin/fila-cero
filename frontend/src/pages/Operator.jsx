@@ -39,7 +39,7 @@ function LoginForm({ onLogin }) {
         <label>
           Taquilla
           <select required value={counterId} onChange={(e) => setCounterId(e.target.value)}>
-            <option value="" disabled>Selecciona tu taquilla</option>
+            <option value="" disabled>Seleccione su taquilla</option>
             {counters.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name} — {c.services.map((s) => s.name).join(", ")}
@@ -63,7 +63,7 @@ function LoginForm({ onLogin }) {
         </button>
       </form>
       <p className="muted small">
-        ¿Eres el encargado? <Link to="/encargado">Cambiar la clave de acceso</Link>
+        ¿Es el encargado? <Link to="/encargado">Cambiar la clave de acceso</Link>
       </p>
     </section>
   );

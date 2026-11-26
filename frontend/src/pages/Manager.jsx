@@ -37,7 +37,7 @@ export default function Manager() {
     <section className="narrow">
       <h1>Clave de acceso de operadores</h1>
       <p className="muted">
-        Como encargado, define la clave que usan los operadores para entrar al panel de taquilla.
+        Como encargado, defina la clave que usan los operadores para entrar al panel de taquilla.
         Al cambiarla se cierran todas las sesiones abiertas.
       </p>
       <form onSubmit={submit} className="card form">

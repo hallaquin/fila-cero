@@ -176,7 +176,7 @@ def current_ticket(db: Session, counter: Counter) -> Ticket | None:
 
 def call_next(db: Session, counter: Counter) -> Ticket:
     if current_ticket(db, counter):
-        raise QueueError("Cierra el turno actual (atendido o ausente) antes de llamar al siguiente", 409)
+        raise QueueError("Cierre el turno actual (atendido o ausente) antes de llamar al siguiente", 409)
 
     queue = queued_tickets(db, [s.id for s in counter.services])
     if not queue:

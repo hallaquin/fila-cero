@@ -99,7 +99,7 @@ export default function MyTicket() {
 
         {isCalled && (
           <p className="ticket-callout">
-            Dirígete a <strong>{ticket.counter_name}</strong>
+            Diríjase a <strong>{ticket.counter_name}</strong>
             {ticket.times_called > 1 && <span className="muted"> (llamado {ticket.times_called} veces)</span>}
           </p>
         )}
@@ -133,8 +133,8 @@ export default function MyTicket() {
       )}
 
       <p className="muted small">
-        Guarda este enlace o recuerda tu documento y PIN: si pierdes la conexión puedes volver a abrirlo y
-        verás el estado actualizado. Hora de solicitud: {formatTime(ticket.created_at)}
+        Guarde este enlace o recuerde su documento y PIN: si pierde la conexión puede volver a abrirlo y
+        verá el estado actualizado. Hora de solicitud: {formatTime(ticket.created_at)}
       </p>
 
       {notes.length > 0 && (
@@ -153,7 +153,7 @@ export default function MyTicket() {
       )}
       {confirmCancel && (
         <div className="alert alert-danger row-between">
-          <span>¿Seguro que quieres cancelar tu turno?</span>
+          <span>¿Seguro que desea cancelar su turno?</span>
           <span className="actions">
             <button className="btn btn-danger" onClick={cancel}>Sí, cancelar</button>
             <button className="btn" onClick={() => setConfirmCancel(false)}>No</button>

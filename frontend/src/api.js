@@ -10,7 +10,7 @@ function errorMessage(body) {
   if (typeof body?.detail === "string") return body.detail;
   // FastAPI validation errors come as a list.
   if (Array.isArray(body?.detail)) return body.detail.map((d) => d.msg.replace(/^Value error, /, "")).join(". ");
-  return "Ocurrió un error. Intenta de nuevo.";
+  return "Ocurrió un error. Intente de nuevo.";
 }
 
 const SESSION_KEY = "filacero.session";
