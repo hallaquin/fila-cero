@@ -2,7 +2,7 @@
 
 ## Participantes
 
-- Jorge Rincon (Desarrollador Full Stack)
+- Jorge Rincón, desarrollador
 
 ## Descripción del proyecto
 
