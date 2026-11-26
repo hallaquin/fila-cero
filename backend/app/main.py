@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from .config import CORS_ORIGINS
 from .queue_service import QueueError
+from .rate_limit import ApiRateLimitMiddleware
 from .routers import auth, counters, public, tickets
 from .seed import seed
 
@@ -26,6 +27,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(ApiRateLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
