@@ -60,7 +60,7 @@ flowchart LR
 - **Resiliencia**: el cliente se reconecta automáticamente con backoff exponencial; mientras
   está desconectado consulta por polling. Al reconectar recibe de inmediato el estado actual.
   El turno se recupera con el enlace privado (`/turno/{uuid}`), desde la lista guardada en el
-  dispositivo o consultando la cédula o el RIF.
+  dispositivo o consultando la cédula o el RIF, con el PIN.
 
 ### Flujo de estados del turno
 
