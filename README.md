@@ -198,6 +198,9 @@ configurado por servicio. El estimado se ajusta solo a medida que avanza la jorn
    - Aplicación: <http://localhost:8080>
    - Documentación de la API (Swagger): <http://localhost:8080/docs>
 
+Si la construcción no logra descargar dependencias (por ejemplo, con una VPN activa), use
+`BUILD_NETWORK=host docker compose up --build`.
+
 Para probar desde un teléfono en la misma red, usa la IP del computador:
 `http://<IP-del-PC>:8080`.
 
