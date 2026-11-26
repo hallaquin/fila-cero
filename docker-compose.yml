@@ -8,10 +8,17 @@ services:
       ALERT_TICKETS_BEFORE: ${ALERT_TICKETS_BEFORE:-3}
       DEFAULT_SERVICE_MINUTES: ${DEFAULT_SERVICE_MINUTES:-5}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      OPERATOR_ACCESS_PASSWORD: ${OPERATOR_ACCESS_PASSWORD:-Taquilla2026!}
+      MANAGER_PASSWORD: ${MANAGER_PASSWORD:-Encargado2026!}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-120}
+      TICKETS_PER_10_MINUTES: ${TICKETS_PER_10_MINUTES:-30}
+      MAX_FAILED_LOGINS: ${MAX_FAILED_LOGINS:-5}
+      LOGIN_LOCKOUT_MINUTES: ${LOGIN_LOCKOUT_MINUTES:-15}
     volumes:
       - filacero-data:/data
-    ports:
-      - "8000:8000"
+    # Not published: only reachable through nginx.
+    expose:
+      - "8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
       interval: 10s
