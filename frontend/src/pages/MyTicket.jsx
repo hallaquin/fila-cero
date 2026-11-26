@@ -71,7 +71,7 @@ export default function MyTicket() {
     return (
       <section className="card">
         <p>{error}</p>
-        <Link to="/consultar">Buscar mi turno por cédula</Link>
+        <Link to="/consultar">Buscar mi turno por cédula o RIF</Link>
       </section>
     );
   }
@@ -133,7 +133,7 @@ export default function MyTicket() {
       )}
 
       <p className="muted small">
-        Guarda este enlace o recuerda tu cédula: si pierdes la conexión puedes volver a abrirlo y
+        Guarda este enlace o recuerda tu documento: si pierdes la conexión puedes volver a abrirlo y
         verás el estado actualizado. Hora de solicitud: {formatTime(ticket.created_at)}
       </p>
 

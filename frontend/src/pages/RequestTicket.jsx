@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import { rememberTicket } from "../utils.js";
+import DocumentInput, { EMPTY_DOCUMENT, toApiDocument } from "../components/DocumentInput.jsx";
 
 const CONTACT_HINTS = {
   web: "",
@@ -13,7 +14,7 @@ export default function RequestTicket() {
   const navigate = useNavigate();
   const [services, setServices] = useState([]);
   const [form, setForm] = useState({
-    service_id: null, national_id: "", name: "", contact_channel: "web", contact: "",
+    service_id: null, idDocument: EMPTY_DOCUMENT, name: "", contact_channel: "web", contact: "",
   });
   const [error, setError] = useState(null);
   const [existingId, setExistingId] = useState(null);
@@ -31,7 +32,8 @@ export default function RequestTicket() {
     setExistingId(null);
     setSending(true);
     try {
-      const ticket = await api.createTicket(form);
+      const { idDocument, ...rest } = form;
+      const ticket = await api.createTicket({ ...rest, ...toApiDocument(idDocument) });
       rememberTicket(ticket);
       navigate(`/turno/${ticket.id}`);
     } catch (err) {
@@ -70,16 +72,7 @@ export default function RequestTicket() {
 
         <fieldset>
           <legend>2. Tus datos</legend>
-          <label>
-            Cédula de identidad
-            <input
-              inputMode="numeric"
-              required
-              placeholder="12345678"
-              value={form.national_id}
-              onChange={update("national_id")}
-            />
-          </label>
+          <DocumentInput value={form.idDocument} onChange={(idDocument) => setForm({ ...form, idDocument })} />
           <label>
             Nombre y apellido
             <input required minLength={2} value={form.name} onChange={update("name")} />

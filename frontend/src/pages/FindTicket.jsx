@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { api } from "../api.js";
 import { rememberTicket, savedTickets } from "../utils.js";
 import StatusBadge from "../components/StatusBadge.jsx";
+import DocumentInput, { EMPTY_DOCUMENT, toApiDocument } from "../components/DocumentInput.jsx";
 
 export default function FindTicket() {
-  const [nationalId, setNationalId] = useState("");
+  const [idDocument, setIdDocument] = useState(EMPTY_DOCUMENT);
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
   const saved = savedTickets();
@@ -14,7 +15,7 @@ export default function FindTicket() {
     e.preventDefault();
     setError(null);
     try {
-      const tickets = await api.findTickets(nationalId);
+      const tickets = await api.findTickets(toApiDocument(idDocument));
       tickets.forEach(rememberTicket);
       setResults(tickets);
     } catch (err) {
@@ -26,11 +27,7 @@ export default function FindTicket() {
     <section>
       <h1>Consultar mi turno</h1>
       <form onSubmit={search} className="card form inline-form">
-        <label>
-          Cédula de identidad
-          <input inputMode="numeric" required minLength={5} value={nationalId}
-                 onChange={(e) => setNationalId(e.target.value)} placeholder="12345678" />
-        </label>
+        <DocumentInput value={idDocument} onChange={setIdDocument} />
         <button className="btn btn-primary">Buscar</button>
       </form>
 
@@ -39,7 +36,7 @@ export default function FindTicket() {
       {results && (
         <div className="card">
           {results.length === 0 ? (
-            <p>No hay turnos activos para esta cédula. <Link to="/solicitar">Pedir un turno</Link></p>
+            <p>No hay turnos activos para este documento. <Link to="/solicitar">Pedir un turno</Link></p>
           ) : (
             <ul className="link-list">
               {results.map((t) => (

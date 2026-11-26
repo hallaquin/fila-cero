@@ -35,7 +35,7 @@ export const api = {
   createTicket: (data) => request("/api/tickets", { method: "POST", body: data }),
   ticket: (id) => request(`/api/tickets/${id}`),
   notifications: (id) => request(`/api/tickets/${id}/notifications`),
-  findTickets: (nationalId) => request(`/api/tickets?national_id=${encodeURIComponent(nationalId)}`),
+  findTickets: (doc) => request(`/api/tickets?${new URLSearchParams(doc)}`),
   cancelTicket: (id) => request(`/api/tickets/${id}/cancel`, { method: "POST" }),
   counters: () => request("/api/counters"),
   counter: (id) => request(`/api/counters/${id}`),
