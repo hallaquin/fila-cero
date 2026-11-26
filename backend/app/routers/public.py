@@ -25,7 +25,8 @@ ws_router = APIRouter()
 
 @ws_router.websocket("/ws/board")
 async def board_socket(ws: WebSocket):
-    await manager.connect("board", ws)
+    if not await manager.connect("board", ws):
+        return
     with SessionLocal() as db:
         await ws.send_json({"type": "board", "data": board(db).model_dump(mode="json")})
     try:

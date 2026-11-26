@@ -88,7 +88,8 @@ async def ticket_socket(ws: WebSocket, ticket_id: str):
         if not ticket:
             await ws.close(code=4404)
             return
-        await manager.connect(channel, ws)
+        if not await manager.connect(channel, ws):
+            return
         # Send current state right away so a reconnecting client is up to date.
         await ws.send_json({"type": "status", "data": ticket_view(db, ticket).model_dump(mode="json")})
     try:

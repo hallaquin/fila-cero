@@ -22,5 +22,6 @@ SESSION_HOURS = float(os.getenv("SESSION_HOURS", "12"))
 # Rate limits (per client IP)
 # One generous limit: a counter or kiosk shares a single IP for many citizens.
 RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "300"))
+WS_MAX_PER_IP = int(os.getenv("WS_MAX_PER_IP", "100"))
 MAX_FAILED_LOGINS = int(os.getenv("MAX_FAILED_LOGINS", "5"))
 LOGIN_LOCKOUT_MINUTES = int(os.getenv("LOGIN_LOCKOUT_MINUTES", "15"))
