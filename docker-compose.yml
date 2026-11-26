@@ -1,0 +1,32 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      network: host  # use the host DNS during build (avoids DNS issues behind VPNs)
+    environment:
+      DATABASE_URL: sqlite:////data/filacero.db
+      ALERT_TICKETS_BEFORE: ${ALERT_TICKETS_BEFORE:-3}
+      DEFAULT_SERVICE_MINUTES: ${DEFAULT_SERVICE_MINUTES:-5}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    volumes:
+      - filacero-data:/data
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      network: host
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  filacero-data:
