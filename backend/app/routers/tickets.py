@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -7,7 +9,7 @@ from ..models import ACTIVE_STATUSES, Notification, Ticket
 from ..notifier import on_queue_changed
 from ..queue_service import cancel, create_ticket, ticket_view
 from ..realtime import manager
-from ..schemas import NotificationOut, TicketCreate, TicketView
+from ..schemas import Document, NotificationOut, TicketCreate, TicketView
 
 router = APIRouter(prefix="/api/tickets", tags=["Ciudadano"])
 
@@ -30,12 +32,11 @@ async def request_ticket(data: TicketCreate, db: Session = Depends(get_db)):
 
 
 @router.get("", response_model=list[TicketView])
-def find_by_national_id(national_id: str = Query(min_length=5), db: Session = Depends(get_db)):
-    """Recover active tickets by national ID (e.g. after losing the link or connection)."""
-    digits = "".join(c for c in national_id if c.isdigit())
+def find_by_document(document: Annotated[Document, Query()], db: Session = Depends(get_db)):
+    """Recover active tickets by cédula/RIF (e.g. after losing the link or connection)."""
     tickets = db.scalars(
         select(Ticket)
-        .where(Ticket.national_id == digits, Ticket.status.in_(ACTIVE_STATUSES))
+        .where(Ticket.document_id == document.document_id, Ticket.status.in_(ACTIVE_STATUSES))
         .order_by(Ticket.created_at)
     )
     return [ticket_view(db, t) for t in tickets]

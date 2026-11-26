@@ -26,10 +26,10 @@ class QueueError(Exception):
         self.ticket_id = ticket_id
 
 
-def find_active_ticket(db: Session, national_id: str, service_id: int) -> Ticket | None:
+def find_active_ticket(db: Session, document_id: str, service_id: int) -> Ticket | None:
     return db.scalar(
         select(Ticket).where(
-            Ticket.national_id == national_id,
+            Ticket.document_id == document_id,
             Ticket.service_id == service_id,
             Ticket.status.in_(ACTIVE_STATUSES),
         )
@@ -41,7 +41,7 @@ def create_ticket(db: Session, data: TicketCreate) -> Ticket:
     if not service:
         raise QueueError("Servicio no encontrado", 404)
 
-    existing = find_active_ticket(db, data.national_id, service.id)
+    existing = find_active_ticket(db, data.document_id, service.id)
     if existing:
         raise QueueError(
             f"Ya tienes un turno activo ({existing.code}) para este servicio",
@@ -62,7 +62,8 @@ def create_ticket(db: Session, data: TicketCreate) -> Ticket:
         code=f"{service.prefix}-{number:03d}",
         number=number,
         service_id=service.id,
-        national_id=data.national_id,
+        document_type=data.document_type,
+        document_id=data.document_id,
         name=data.name,
         contact_channel=data.contact_channel,
         contact=data.contact.strip(),
