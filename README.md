@@ -60,7 +60,7 @@ flowchart LR
 - **Resiliencia**: el cliente se reconecta automáticamente con backoff exponencial; mientras
   está desconectado consulta por polling. Al reconectar recibe de inmediato el estado actual.
   El turno se recupera con el enlace privado (`/turno/{uuid}`), desde la lista guardada en el
-  dispositivo o consultando la cédula.
+  dispositivo o consultando la cédula o el RIF.
 
 ### Flujo de estados del turno
 
@@ -221,7 +221,7 @@ npm run dev        # http://localhost:5173 (proxy hacia el backend en :8000)
 | `/`           | Ciudadano         | Inicio y turnos guardados en el dispositivo          |
 | `/solicitar`  | Ciudadano         | Pedir turno                                          |
 | `/turno/:id`  | Ciudadano         | Estado en vivo del turno y avisos                    |
-| `/consultar`  | Ciudadano         | Recuperar el turno por cédula                        |
+| `/consultar`  | Ciudadano         | Recuperar el turno por cédula o RIF                  |
 | `/operador`   | Operador          | Inicio de sesión (taquilla + clave) y panel          |
 | `/encargado`  | Encargado         | Cambiar la clave de acceso de los operadores         |
 | `/pantalla`   | Sala de espera    | Pantalla pública (para un TV, a pantalla completa)   |
