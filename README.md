@@ -22,32 +22,23 @@ Una pantalla pública para la sala de espera muestra los últimos llamados con a
 
 ### Arquitectura
 
-```mermaid
-flowchart LR
-    subgraph Navegador
-        C[Ciudadano<br/>móvil / web]
-        O[Panel operador]
-        P[Pantalla pública]
-    end
-    subgraph frontend [Frontend · nginx]
-        SPA[React SPA]
-    end
-    subgraph backend [Backend · FastAPI]
-        API[REST /api]
-        WS[WebSocket /ws]
-        Q[Lógica de cola<br/>queue_service]
-        N[Notificador]
-    end
-    DB[(SQLite)]
-    TG[Telegram Bot API<br/>opcional]
-
-    C & O & P --> SPA
-    SPA -- HTTP --> API
-    SPA <-- tiempo real --> WS
-    API --> Q --> DB
-    Q --> N
-    N --> WS
-    N -.-> TG
+```text
+NAVEGADOR        Ciudadano (móvil / web)    Panel de operador    Pantalla pública
+                            │                       │                   │
+                            └───────────────────────┼───────────────────┘
+                                                    ▼
+FRONTEND                                   React SPA (nginx)
+                                            │             ▲
+                                     HTTP   │             │  tiempo real
+                                            ▼             ▼
+BACKEND                                 REST /api    WebSocket /ws
+(FastAPI)                                   │             ▲
+                                            ▼             │
+                                     Lógica de cola ──► Notificador ┄┄► Telegram (opcional)
+                                     (queue_service)
+                                            │
+                                            ▼
+DATOS                                     SQLite
 ```
 
 - **Frontend (React + Vite)**, servido por nginx, que además hace de proxy hacia el backend
@@ -64,19 +55,24 @@ flowchart LR
 
 ### Flujo de estados del turno
 
-```mermaid
-stateDiagram-v2
-    [*] --> WAITING: Ciudadano solicita turno
-    WAITING --> UPCOMING: Quedan ≤ N turnos delante<br/>(alerta de proximidad)
-    WAITING --> CANCELLED: Ciudadano cancela
-    UPCOMING --> CANCELLED: Ciudadano cancela
-    UPCOMING --> CALLED: Operador "Llamar siguiente"<br/>(alerta con nº de taquilla)
-    CALLED --> CALLED: Re-llamar
-    CALLED --> SERVED: Marcar atendido
-    CALLED --> ABSENT: Marcar ausente
-    SERVED --> [*]
-    ABSENT --> [*]
-    CANCELLED --> [*]
+```text
+Ciudadano solicita turno
+          │
+          ▼
+       WAITING ──── Ciudadano cancela ─────────────────────► CANCELLED
+          │
+          │  Quedan N turnos o menos delante (alerta de proximidad)
+          ▼
+       UPCOMING ─── Ciudadano cancela ─────────────────────► CANCELLED
+          │
+          │  Operador "Llamar siguiente" (alerta con nº de taquilla)
+          ▼
+        CALLED ◄─── Re-llamar (se mantiene en CALLED)
+          │
+          ├──── Marcar atendido ───────────────────────────► SERVED
+          └──── Marcar ausente ────────────────────────────► ABSENT
+
+Estados finales: SERVED, ABSENT y CANCELLED.
 ```
 
 | Estado API  | Se muestra como | Significado                                         |
