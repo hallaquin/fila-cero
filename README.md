@@ -126,6 +126,11 @@ configurado por servicio. El estimado se ajusta solo a medida que avanza la jorn
   cantidad en espera por servicio.
 - Recuperación del turno: enlace privado, turnos guardados en el dispositivo y búsqueda por
   cédula o RIF con el PIN.
+- **«Voy tarde»**, como en la caja del supermercado: el turno queda en pausa, los de atrás pasan y no
+  se pierde el lugar. Al tocar **«Ya llegué»** es de nuevo el siguiente que le corresponde. Varios en
+  pausa conservan entre ellos su orden original. La taquilla ve cuántos hay en pausa.
+- **Voy tarde, Ya llegué y Cancelar turno piden el PIN**: tener el enlace no basta para cambiar un
+  turno, y los PIN errados cuentan para el bloqueo.
 - Datos semilla: 3 servicios y 2 taquillas.
 - Validación de lo que se escribe, en el navegador y en el servidor (nombre, documento, PIN y
   contacto), con mensajes en español.
@@ -140,7 +145,10 @@ configurado por servicio. El estimado se ajusta solo a medida que avanza la jorn
 - SQLite con un solo proceso del backend. Para varias instancias habría que pasar a
   PostgreSQL y a un bus de mensajes (por ejemplo, Redis pub/sub) para los WebSocket.
 - El envío por correo es simulado.
-- Las pruebas automáticas cubren las validaciones y la seguridad básica, no la lógica de la cola.
+- Las pruebas automáticas cubren validaciones, seguridad básica y «Voy tarde», no toda la lógica de la
+  cola.
+- «Voy tarde» no tiene límite de tiempo: un turno en pausa no frena a nadie, pero queda abierto hasta
+  que se cancele o la persona llegue.
 
 ## Requerimientos del sistema
 
@@ -349,7 +357,9 @@ La documentación interactiva completa está en `/docs` (Swagger) y en `/openapi
 | GET    | `/api/tickets/{id}`                     | Estado del turno (posición, espera, atendiendo ahora)           |
 | POST   | `/api/tickets/lookup`                   | Turnos activos con documento y PIN                              |
 | GET    | `/api/tickets/{id}/notifications`       | Historial de avisos del turno                                   |
-| POST   | `/api/tickets/{id}/cancel`              | Cancelar un turno en espera                                     |
+| POST   | `/api/tickets/{id}/hold`                | «Voy tarde»: pausar sin perder el lugar (pide el PIN)           |
+| POST   | `/api/tickets/{id}/resume`              | «Ya llegué»: volver a la cola (pide el PIN)                     |
+| POST   | `/api/tickets/{id}/cancel`              | Cancelar un turno en espera (pide el PIN)                       |
 | GET    | `/api/counters`                         | Taquillas activas (para el inicio de sesión)                    |
 | POST   | `/api/auth/login`                       | `{counter_id, password}` → token de sesión del operador         |
 | GET    | `/api/auth/me`                          | 🔒 Sesión actual                                                |

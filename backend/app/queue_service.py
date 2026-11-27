@@ -96,8 +96,29 @@ def people_ahead(db: Session, ticket: Ticket) -> int:
             Ticket.service_id == ticket.service_id,
             Ticket.status.in_(QUEUED_STATUSES),
             Ticket.created_at < ticket.created_at,
+            Ticket.on_hold.is_(False),  # those running late are being passed
         )
     ) or 0
+
+
+def ready_tickets(db: Session, service_ids: list[int]) -> list[Ticket]:
+    """The queue without those running late."""
+    return [t for t in queued_tickets(db, service_ids) if not t.on_hold]
+
+
+def set_hold(db: Session, ticket: Ticket, on_hold: bool) -> Ticket:
+    """Like at the supermarket: let others pass while running late, without losing the place.
+
+    The request time never changes, so on arriving the citizen is again ahead of everyone who
+    asked later, and several people who are late keep their original order among themselves.
+    """
+    if ticket.status not in QUEUED_STATUSES:
+        raise QueueError("Solo se puede hacer mientras espera", 409)
+    if ticket.on_hold != on_hold:
+        ticket.on_hold = on_hold
+        ticket.status = TicketStatus.WAITING  # so the proximity alert is sent again in due time
+        db.commit()
+    return ticket
 
 
 def average_service_minutes(db: Session, service: Service) -> float:
@@ -149,6 +170,7 @@ def ticket_view(db: Session, ticket: Ticket) -> TicketView:
         estimated_wait_minutes=estimated_wait(db, ticket, ahead),
         now_serving=now_serving(db, ticket.service_id),
         times_called=ticket.times_called,
+        on_hold=ticket.on_hold,
         created_at=ticket.created_at,
         called_at=ticket.called_at,
     )
@@ -158,7 +180,7 @@ def mark_upcoming(db: Session) -> list[Ticket]:
     """Flag tickets that just entered the alert window. Returns the newly flagged ones."""
     flagged = []
     for service in db.scalars(select(Service)):
-        for position, ticket in enumerate(queued_tickets(db, [service.id])):
+        for position, ticket in enumerate(ready_tickets(db, [service.id])):
             if position > ALERT_TICKETS_BEFORE:
                 break
             if ticket.status == TicketStatus.WAITING:
@@ -178,7 +200,7 @@ def call_next(db: Session, counter: Counter) -> Ticket:
     if current_ticket(db, counter):
         raise QueueError("Cierre el turno actual (atendido o ausente) antes de llamar al siguiente", 409)
 
-    queue = queued_tickets(db, [s.id for s in counter.services])
+    queue = ready_tickets(db, [s.id for s in counter.services])
     if not queue:
         raise QueueError("No hay turnos en espera para esta taquilla", 404)
 
@@ -225,15 +247,19 @@ def cancel(db: Session, ticket: Ticket) -> Ticket:
 
 
 def services_with_queue(db: Session) -> list[ServiceWithQueue]:
-    counts = dict(
-        db.execute(
-            select(Ticket.service_id, func.count())
-            .where(Ticket.status.in_(QUEUED_STATUSES))
-            .group_by(Ticket.service_id)
-        ).all()
-    )
+    def count(on_hold: bool) -> dict[int, int]:
+        return dict(
+            db.execute(
+                select(Ticket.service_id, func.count())
+                .where(Ticket.status.in_(QUEUED_STATUSES), Ticket.on_hold.is_(on_hold))
+                .group_by(Ticket.service_id)
+            ).all()
+        )
+
+    waiting, late = count(False), count(True)
     return [
-        ServiceWithQueue(**ServiceOut.model_validate(s).model_dump(), waiting=counts.get(s.id, 0))
+        ServiceWithQueue(**ServiceOut.model_validate(s).model_dump(),
+                         waiting=waiting.get(s.id, 0), on_hold=late.get(s.id, 0))
         for s in db.scalars(select(Service).order_by(Service.prefix))
     ]
 

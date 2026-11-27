@@ -5,10 +5,10 @@ from sqlalchemy.orm import Session
 from ..database import SessionLocal, get_db
 from ..models import ACTIVE_STATUSES, Notification, Ticket
 from ..notifier import on_queue_changed
-from ..queue_service import QueueError, cancel, create_ticket, ticket_view
+from ..queue_service import QueueError, cancel, create_ticket, set_hold, ticket_view
 from ..rate_limit import check_pin_allowed, failed_login_limiter
 from ..realtime import manager
-from ..schemas import DocumentWithPin, NotificationOut, TicketCreate, TicketView
+from ..schemas import DocumentWithPin, NotificationOut, PinIn, TicketCreate, TicketView
 from ..security import verify_password
 
 router = APIRouter(prefix="/api/tickets", tags=["Ciudadano"])
@@ -70,11 +70,42 @@ def list_notifications(ticket_id: str, db: Session = Depends(get_db)):
     ).all()
 
 
-@router.post("/{ticket_id}/cancel", response_model=TicketView)
-async def cancel_ticket(ticket_id: str, db: Session = Depends(get_db)):
-    ticket = cancel(db, get_ticket(db, ticket_id))
+def owned_ticket(db: Session, request: Request, ticket_id: str, pin: str) -> Ticket:
+    """The ticket, only for whoever knows its PIN. Wrong PINs count towards the lockout."""
+    ticket = get_ticket(db, ticket_id)
+    pin_keys = check_pin_allowed(request, ticket.document_id)
+    if not verify_password(pin, ticket.pin_hash):
+        for key in pin_keys:
+            failed_login_limiter.add(key)
+        raise HTTPException(401, "PIN incorrecto")
+    return ticket
+
+
+PIN_ERRORS = {401: {"description": "PIN incorrecto"}, 409: {"description": "El turno ya no está en espera"},
+              429: {"description": "Demasiados intentos de PIN"}}
+
+
+async def changed(db: Session, ticket: Ticket) -> TicketView:
     await on_queue_changed(db)
+    db.refresh(ticket)
     return ticket_view(db, ticket)
+
+
+@router.post("/{ticket_id}/cancel", response_model=TicketView, responses=PIN_ERRORS)
+async def cancel_ticket(ticket_id: str, data: PinIn, request: Request, db: Session = Depends(get_db)):
+    return await changed(db, cancel(db, owned_ticket(db, request, ticket_id, data.pin)))
+
+
+@router.post("/{ticket_id}/hold", response_model=TicketView, responses=PIN_ERRORS)
+async def running_late(ticket_id: str, data: PinIn, request: Request, db: Session = Depends(get_db)):
+    """Running late: others pass and the place is kept."""
+    return await changed(db, set_hold(db, owned_ticket(db, request, ticket_id, data.pin), True))
+
+
+@router.post("/{ticket_id}/resume", response_model=TicketView, responses=PIN_ERRORS)
+async def arrived(ticket_id: str, data: PinIn, request: Request, db: Session = Depends(get_db)):
+    """The citizen arrived and can be called again."""
+    return await changed(db, set_hold(db, owned_ticket(db, request, ticket_id, data.pin), False))
 
 
 ws_router = APIRouter()

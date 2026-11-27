@@ -236,3 +236,11 @@ input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 a:focus-visible, button:focus-visible { outline: 3px solid #1a6fd4; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* Changes to one's own ticket: running late, arrived, cancel. */
+.ticket-actions { display: grid; gap: 0.7rem; margin-bottom: 1rem; }
+.btn-late { border: 2px solid var(--warning); color: #6f4a0d; background: #fff8e8; }
+.btn-cancel { border: 2px solid var(--danger); color: var(--danger); }
+.pin-action { display: grid; gap: 0.8rem; }
+.pin-action p, .pin-action h2 { margin: 0; }
+.pin-action .alert { margin: 0; }
