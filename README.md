@@ -1,5 +1,11 @@
 # Fila Cero — Sistema Digital de Gestión de Turnos para Atención Ciudadana
 
+## 🎬 Video de presentación
+
+**[▶ Ver el video (2:46)](docs/presentacion.mp4)** · [Diapositivas en PDF](docs/presentacion.pdf)
+
+![Video de presentación de Fila Cero](docs/presentacion.mp4)
+
 ## Participantes
 
 - Jorge Rincón, desarrollador
@@ -422,3 +428,6 @@ Mensaje de notificación por WebSocket:
 
 - [Diapositivas en PDF](docs/presentacion.pdf) ([versión editable](docs/presentacion.pptx))
 - Generadas con python-pptx y LibreOffice, con asistencia de Claude Code.
+- [Video](docs/presentacion.mp4): voz del participante; demostración grabada de la aplicación real
+  con un guion automatizado, montada con ffmpeg y con reducción de ruido RNNoise
+  ([modelo](https://github.com/GregorR/rnnoise-models)), con asistencia de Claude Code.

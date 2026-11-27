@@ -35,7 +35,7 @@ export default function FindTicket() {
         <button className="btn btn-primary">Buscar</button>
       </form>
 
-      {error && <div className="alert alert-danger">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
       {results && (
         <div className="card">

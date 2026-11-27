@@ -133,8 +133,7 @@ export default function MyTicket() {
       )}
 
       <p className="muted small">
-        Guarde este enlace o recuerde su documento y PIN: si pierde la conexión puede volver a abrirlo y
-        verá el estado actualizado. Hora de solicitud: {formatTime(ticket.created_at)}
+        Para volver a ver su turno use su cédula y PIN. Pedido a las {formatTime(ticket.created_at)}.
       </p>
 
       {notes.length > 0 && (

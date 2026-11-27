@@ -53,7 +53,7 @@ def end_session(db: Session, token: str) -> None:
 
 def bearer_token(authorization: str | None = Header(default=None)) -> str:
     if not authorization or not authorization.lower().startswith("bearer "):
-        raise HTTPException(401, "Inicia sesión para continuar")
+        raise HTTPException(401, "Inicie sesión para continuar")
     return authorization[7:].strip()
 
 
@@ -62,5 +62,5 @@ def current_session(
 ) -> OperatorSession:
     session = db.scalar(select(OperatorSession).where(OperatorSession.token_hash == token_hash(token)))
     if not session or session.expires_at < now():
-        raise HTTPException(401, "Sesión vencida o inválida. Inicia sesión de nuevo")
+        raise HTTPException(401, "Sesión vencida o inválida. Inicie sesión de nuevo")
     return session

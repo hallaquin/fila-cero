@@ -48,16 +48,16 @@ export default function Manager() {
         </label>
         <label>
           Nueva clave de acceso
-          <input type="password" required minLength={8} autoComplete="new-password"
+          <input type="password" required minLength={8} maxLength={128} autoComplete="new-password"
                  value={form.next} onChange={update("next")} />
           <small className="muted">Mínimo 8 caracteres.</small>
         </label>
         <label>
           Confirmar nueva clave
-          <input type="password" required minLength={8} autoComplete="new-password"
+          <input type="password" required minLength={8} maxLength={128} autoComplete="new-password"
                  value={form.confirm} onChange={update("confirm")} />
         </label>
-        {error && <div className="alert alert-danger">{error}</div>}
+        {error && <div className="alert alert-danger" role="alert">{error}</div>}
         {done && <div className="alert alert-success">Clave actualizada. Los operadores deben ingresar con la nueva clave.</div>}
         <button className="btn btn-primary btn-lg" disabled={sending}>
           {sending ? "Guardando…" : "Cambiar clave"}

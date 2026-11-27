@@ -57,7 +57,7 @@ function LoginForm({ onLogin }) {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        {error && <div className="alert alert-danger">{error}</div>}
+        {error && <div className="alert alert-danger" role="alert">{error}</div>}
         <button className="btn btn-primary btn-lg" disabled={sending || !counterId}>
           {sending ? "Verificando…" : "Entrar"}
         </button>
@@ -173,7 +173,7 @@ function CounterPanel({ onLogout }) {
         </div>
       </div>
 
-      {error && <div className="alert alert-danger">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
     </section>
   );
 }
