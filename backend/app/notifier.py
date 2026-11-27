@@ -21,7 +21,7 @@ def build_message(db: Session, ticket: Ticket, kind: str) -> str:
         return f"Su turno {ticket.code} está próximo: hay {ahead} {persons} delante. Acérquese a la oficina."
     counter = ticket.counter.name if ticket.counter else "la taquilla"
     if kind == "RECALLED":
-        return f"Último llamado: turno {ticket.code}, por favor dirígete a {counter}."
+        return f"Último llamado: turno {ticket.code}, por favor diríjase a {counter}."
     return f"¡Es su turno! {ticket.code}, diríjase a {counter}."
 
 
