@@ -5,9 +5,9 @@ import { useLiveChannel } from "../useLiveChannel.js";
 import { savedTickets } from "../utils.js";
 
 const STEPS = [
-  ["Pida su turno", "Elija el trámite e indique su documento. Recibe un número al instante."],
-  ["Siga el avance", "Vea cuántas personas hay delante y el tiempo estimado de espera."],
-  ["Acérquese al ser llamado", "Un aviso le indica cuándo salir y a qué taquilla ir."],
+  ["Pida su turno", "Con su cédula."],
+  ["Espere donde quiera", "Vea cuántos faltan."],
+  ["Vaya cuando le avisen", "A la taquilla indicada."],
 ];
 
 /** How many people are waiting for each service, updated as the queue changes. */
@@ -45,8 +45,7 @@ export default function Home() {
     <section className="home">
       <h1>Haga su fila sin estar en la fila</h1>
       <p className="lead">
-        Pida su turno desde el teléfono, siga el avance en tiempo real y reciba un aviso cuando
-        esté por ser atendido.
+        Pida su turno. Nosotros le avisamos.
       </p>
 
       <div className="home-actions">
