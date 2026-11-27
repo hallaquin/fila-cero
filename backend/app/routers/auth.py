@@ -39,6 +39,8 @@ class AccessPasswordIn(BaseModel):
 
     @model_validator(mode="after")
     def differs_from_manager(self):
+        if len(self.new_password.strip()) < 8:
+            raise ValueError("La clave debe tener al menos 8 letras o números")
         if self.new_password == self.manager_password:
             raise ValueError("La clave de acceso debe ser distinta a la del encargado")
         return self
