@@ -5,6 +5,17 @@ import { useLiveChannel } from "../useLiveChannel.js";
 import { beep, formatTime, rememberTicket } from "../utils.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import ConnectionDot from "../components/ConnectionDot.jsx";
+import PinAction from "../components/PinAction.jsx";
+
+// What each change tells the citizen before asking for the PIN.
+const ACTIONS = {
+  hold: { title: "Voy tarde", confirm: "Sí, voy tarde", tone: "btn-primary",
+          text: "Otros pasan delante mientras llega. Usted no pierde su lugar." },
+  resume: { title: "Ya llegué", confirm: "Sí, ya llegué", tone: "btn-success",
+            text: "Vuelve a la fila en su lugar." },
+  cancel: { title: "Cancelar turno", confirm: "Sí, cancelar", tone: "btn-danger",
+            text: "Pierde este turno. No se puede deshacer." },
+};
 
 const FINISHED = ["SERVED", "ABSENT", "CANCELLED"];
 
@@ -16,13 +27,24 @@ function alertUser(message) {
   }
 }
 
+/** Own drawing of a clock, so the button is recognised at a glance. */
+function ClockIcon() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+         strokeWidth="2.4" strokeLinecap="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7 v5 l3.5 2" />
+    </svg>
+  );
+}
+
 export default function MyTicket() {
   const { id } = useParams();
   const [ticket, setTicket] = useState(null);
   const [notes, setNotes] = useState([]);
   const [toast, setToast] = useState(null);
   const [error, setError] = useState(null);
-  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [asking, setAsking] = useState(null); // "hold", "resume", "cancel" or nothing
   const [notifPermission, setNotifPermission] = useState(
     "Notification" in window ? Notification.permission : "unsupported",
   );
@@ -57,14 +79,11 @@ export default function MyTicket() {
     setNotifPermission(await Notification.requestPermission());
   }
 
-  async function cancel() {
-    try {
-      setTicket(await api.cancelTicket(id));
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setConfirmCancel(false);
-    }
+  async function change(pin) {
+    setTicket(await api.changeTicket(id, asking, pin));
+    setToast(null); // an earlier "you are next" no longer applies
+    setError(null);
+    setAsking(null);
   }
 
   if (error && !ticket) {
@@ -95,7 +114,9 @@ export default function MyTicket() {
           <ConnectionDot connected={connected} />
         </div>
         <div className="ticket-code">{ticket.code}</div>
-        <StatusBadge status={ticket.status} />
+        {ticket.on_hold && isQueued
+          ? <span className="badge badge-warning">En pausa</span>
+          : <StatusBadge status={ticket.status} />}
 
         {isCalled && (
           <p className="ticket-callout">
@@ -126,6 +147,23 @@ export default function MyTicket() {
         )}
       </div>
 
+      {isQueued && ticket.on_hold && (
+        <p className="alert alert-success" role="status">Su lugar está guardado. Cuando llegue, toque «Ya llegué».</p>
+      )}
+      {isQueued && !asking && (
+        <div className="ticket-actions">
+          {ticket.on_hold ? (
+            <button className="btn btn-lg btn-success" onClick={() => setAsking("resume")}>Ya llegué</button>
+          ) : (
+            <button className="btn btn-lg btn-late" onClick={() => setAsking("hold")}><ClockIcon /> Voy tarde</button>
+          )}
+          <button className="btn btn-lg btn-cancel" onClick={() => setAsking("cancel")}>✕ Cancelar turno</button>
+        </div>
+      )}
+      {isQueued && asking && (
+        <PinAction key={asking} {...ACTIONS[asking]} onConfirm={change} onClose={() => setAsking(null)} />
+      )}
+
       {isQueued && notifPermission === "default" && (
         <button className="btn" onClick={enableNotifications}>
           Activar notificaciones del navegador
@@ -147,18 +185,6 @@ export default function MyTicket() {
         </div>
       )}
 
-      {isQueued && !confirmCancel && (
-        <button className="btn btn-link danger" onClick={() => setConfirmCancel(true)}>Cancelar turno</button>
-      )}
-      {confirmCancel && (
-        <div className="alert alert-danger row-between">
-          <span>¿Seguro que desea cancelar su turno?</span>
-          <span className="actions">
-            <button className="btn btn-danger" onClick={cancel}>Sí, cancelar</button>
-            <button className="btn" onClick={() => setConfirmCancel(false)}>No</button>
-          </span>
-        </div>
-      )}
     </section>
   );
 }
