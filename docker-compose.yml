@@ -1,0 +1,39 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      network: ${BUILD_NETWORK:-default}
+    environment:
+      DATABASE_URL: sqlite:////data/filacero.db
+      TZ: ${APP_TIMEZONE:-America/Caracas}  # times are shown as stored
+      ALERT_TICKETS_BEFORE: ${ALERT_TICKETS_BEFORE:-3}
+      DEFAULT_SERVICE_MINUTES: ${DEFAULT_SERVICE_MINUTES:-5}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      OPERATOR_ACCESS_PASSWORD: ${OPERATOR_ACCESS_PASSWORD:-Taquilla2026!}
+      MANAGER_PASSWORD: ${MANAGER_PASSWORD:-Encargado2026!}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}
+      MAX_FAILED_LOGINS: ${MAX_FAILED_LOGINS:-5}
+      LOGIN_LOCKOUT_MINUTES: ${LOGIN_LOCKOUT_MINUTES:-15}
+    volumes:
+      - filacero-data:/data
+    # Not published: only reachable through nginx.
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      network: ${BUILD_NETWORK:-default}
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  filacero-data:

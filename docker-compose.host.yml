@@ -1,0 +1,56 @@
+# Alternative for machines where Docker cannot create networks (iptables errors, seen on
+# Canaima GNU/Linux). Every container uses the host network; only the web port is public.
+# Usage: docker compose -f docker-compose.host.yml up --build
+services:
+  backend:
+    build:
+      context: ./backend
+      network: host
+    environment:
+      DATABASE_URL: sqlite:////data/filacero.db
+      TZ: ${APP_TIMEZONE:-America/Caracas}  # times are shown as stored
+      ALERT_TICKETS_BEFORE: ${ALERT_TICKETS_BEFORE:-3}
+      DEFAULT_SERVICE_MINUTES: ${DEFAULT_SERVICE_MINUTES:-5}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      OPERATOR_ACCESS_PASSWORD: ${OPERATOR_ACCESS_PASSWORD:-Taquilla2026!}
+      MANAGER_PASSWORD: ${MANAGER_PASSWORD:-Encargado2026!}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}
+      MAX_FAILED_LOGINS: ${MAX_FAILED_LOGINS:-5}
+      LOGIN_LOCKOUT_MINUTES: ${LOGIN_LOCKOUT_MINUTES:-15}
+    volumes:
+    - filacero-data:/data
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:18001/api/health')
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    network_mode: host
+    command:
+    - uvicorn
+    - app.main:app
+    - --host
+    - 127.0.0.1
+    - --port
+    - '18001'
+    - --proxy-headers
+    - --forwarded-allow-ips
+    - 127.0.0.1
+  frontend:
+    build:
+      context: ./frontend
+      network: host
+    depends_on:
+      backend:
+        condition: service_healthy
+    network_mode: host
+    command:
+    - sh
+    - -c
+    - sed -i -e 's/listen 80;/listen 8080;/' -e 's/backend:8000/127.0.0.1:18001/g' /etc/nginx/conf.d/default.conf
+      && exec nginx -g 'daemon off;'
+volumes:
+  filacero-data: null
