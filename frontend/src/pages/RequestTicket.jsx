@@ -7,7 +7,7 @@ import DocumentInput, { EMPTY_DOCUMENT, toApiDocument } from "../components/Docu
 
 const CONTACT_HINTS = {
   web: "",
-  telegram: "Su chat ID de Telegram",
+  telegram: "Su número de Telegram",
   email: "correo@ejemplo.com",
 };
 
@@ -76,14 +76,21 @@ export default function RequestTicket() {
           <DocumentInput value={form.idDocument} onChange={(idDocument) => setForm({ ...form, idDocument })} />
           <label>
             Nombre y apellido
-            <input required minLength={2} value={form.name} onChange={update("name")} />
+            <input
+              required
+              minLength={2}
+              maxLength={60}
+              autoComplete="name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value.replace(/[^\p{L}\p{M} '’.-]/gu, "") })}
+            />
           </label>
           <PinInput label="Cree un PIN de 4 dígitos" value={form.pin} onChange={(pin) => setForm({ ...form, pin })} />
-          <small className="muted">Lo necesitará para recuperar su turno desde otro teléfono.</small>
+          <small className="muted">Guárdelo. Sirve para ver su turno.</small>
         </fieldset>
 
         <fieldset>
-          <legend>3. ¿Cómo desea recibir el aviso?</legend>
+          <legend>3. ¿Cómo le avisamos?</legend>
           <div className="segmented">
             {[["web", "Solo en esta página"], ["telegram", "Telegram"], ["email", "Correo"]].map(([v, l]) => (
               <label key={v} className={form.contact_channel === v ? "selected" : ""}>
@@ -101,20 +108,27 @@ export default function RequestTicket() {
             <input
               required
               type={form.contact_channel === "email" ? "email" : "text"}
+              aria-label={form.contact_channel === "email" ? "Su correo" : "Su número de Telegram"}
+              inputMode={form.contact_channel === "email" ? "email" : "numeric"}
+              maxLength={form.contact_channel === "email" ? 100 : 15}
               placeholder={CONTACT_HINTS[form.contact_channel]}
               value={form.contact}
-              onChange={update("contact")}
+              onChange={(e) => setForm({
+                ...form,
+                contact: form.contact_channel === "email" ? e.target.value : e.target.value.replace(/[^0-9-]/g, ""),
+              })}
             />
           )}
         </fieldset>
 
         {error && (
-          <div className="alert alert-danger">
+          <div className="alert alert-danger" role="alert">
             {error}
             {existingId && <> · <Link to={`/turno/${existingId}`}>Ver mi turno</Link></>}
           </div>
         )}
 
+        {!form.service_id && <p className="muted">Primero elija un trámite.</p>}
         <button className="btn btn-primary btn-lg" disabled={!form.service_id || sending}>
           {sending ? "Generando…" : "Obtener turno"}
         </button>

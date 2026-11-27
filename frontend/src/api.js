@@ -9,7 +9,13 @@ export class ApiError extends Error {
 function errorMessage(body) {
   if (typeof body?.detail === "string") return body.detail;
   // FastAPI validation errors come as a list.
-  if (Array.isArray(body?.detail)) return body.detail.map((d) => d.msg.replace(/^Value error, /, "")).join(". ");
+  // Only our own messages are in Spanish; the library's are replaced by a plain one.
+  if (Array.isArray(body?.detail)) {
+    const ours = body.detail.filter((d) => d.msg.startsWith("Value error, "));
+    return ours.length
+      ? ours.map((d) => d.msg.replace(/^Value error, /, "")).join(". ")
+      : "Revise los datos que escribió.";
+  }
   return "Ocurrió un error. Intente de nuevo.";
 }
 

@@ -40,7 +40,7 @@ export default function DocumentInput({ value, onChange }) {
           maxLength={14}
           placeholder={option.placeholder}
           value={value.number}
-          onChange={(e) => onChange({ ...value, number: e.target.value })}
+          onChange={(e) => onChange({ ...value, number: e.target.value.replace(/[^0-9.-]/g, "") })}
         />
       </span>
     </label>
