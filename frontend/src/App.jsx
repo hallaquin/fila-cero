@@ -25,8 +25,6 @@ export default function App() {
         <nav>
           <NavLink to="/solicitar">Pedir turno</NavLink>
           <NavLink to="/consultar">Mi turno</NavLink>
-          <NavLink to="/operador">Operador</NavLink>
-          <NavLink to="/pantalla">Pantalla</NavLink>
         </nav>
       </header>
       <main className="container">
@@ -40,6 +38,10 @@ export default function App() {
           <Route path="*" element={<p>Página no encontrada.</p>} />
         </Routes>
       </main>
+      <footer className="staff-links">
+        <NavLink to="/operador">Operador</NavLink>
+        <NavLink to="/pantalla">Pantalla de sala</NavLink>
+      </footer>
     </>
   );
 }

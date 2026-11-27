@@ -6,8 +6,10 @@
   --bg: #f4f4f5;
   --surface: #ffffff;
   --text: #1f2328;
-  --muted: #6b7079;
+  --muted: #565b63;
   --border: #dcdee2;
+  --field-border: #80858d;
+  font-size: 112.5%; /* 18px: easier to read for older people */
   --success: #2f7a4f;
   --warning: #9a6b1c;
   --danger: #a83a32;
@@ -25,7 +27,7 @@ a { color: var(--primary); }
 
 .container { max-width: 880px; margin: 0 auto; padding: 1rem 16px 3rem; }
 .muted { color: var(--muted); }
-.small { font-size: 0.85rem; }
+.small { font-size: 0.9rem; }
 .danger { color: var(--danger); }
 .row-between { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 
@@ -39,7 +41,7 @@ a { color: var(--primary); }
 .topbar-brand .brand { padding-left: 1rem; border-left: 1px solid rgba(255, 255, 255, 0.3); }
 .topbar a { color: #fff; text-decoration: none; }
 .topbar nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
-.topbar nav a { padding: 0.4rem 0.7rem; border-radius: 8px; font-size: 0.95rem; }
+.topbar nav a { padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.95rem; }
 .topbar nav a.active { background: rgba(255, 255, 255, 0.18); }
 .brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.15rem; }
 @media (max-width: 480px) {
@@ -48,7 +50,7 @@ a { color: var(--primary); }
   .topbar-brand .brand { padding-left: 0.6rem; font-size: 1rem; }
   /* All four links on one row on phones */
   .topbar nav { width: 100%; flex-wrap: nowrap; gap: 0.15rem; }
-  .topbar nav a { flex: 1; text-align: center; padding: 0.45rem 0.2rem; font-size: 0.85rem; white-space: nowrap; }
+  .topbar nav a { flex: 1; text-align: center; padding: 0.6rem 0.2rem; font-size: 1rem; white-space: nowrap; }
 }
 .brand-mark {
   display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 8px;
@@ -64,8 +66,8 @@ a { color: var(--primary); }
 .form legend { font-weight: 600; margin-bottom: 0.5rem; }
 label { display: grid; gap: 0.35rem; font-size: 0.95rem; }
 input, select {
-  font: inherit; padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: 8px;
-  width: 100%; background: #fff;
+  font: inherit; padding: 0.7rem 0.8rem; border: 2px solid var(--field-border); border-radius: 8px;
+  width: 100%; background: #fff; min-height: 48px;
 }
 input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
 .document-input { display: flex; gap: 0.5rem; }
@@ -82,6 +84,7 @@ input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1
   font: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
   padding: 0.65rem 1.1rem; border-radius: 8px; border: 1px solid var(--border);
   background: #fff; color: var(--text); cursor: pointer; text-decoration: none; font-weight: 600;
+  min-height: 48px;
 }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -89,7 +92,7 @@ input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1
 .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
 .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 .btn-lg { padding: 0.9rem 1.4rem; font-size: 1.05rem; }
-.btn-sm { padding: 0.4rem 0.8rem; font-size: 0.9rem; }
+.btn-sm { padding: 0.4rem 0.8rem; font-size: 0.9rem; min-height: 44px; }
 .btn-link { background: none; border: 0; text-decoration: underline; padding: 0.5rem 0; }
 .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
@@ -111,10 +114,11 @@ input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1
 .segmented { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
 .segmented label, .segmented button {
   display: inline-flex; flex-direction: column; align-items: center; gap: 0.1rem;
-  font: inherit; padding: 0.55rem 0.9rem; border: 1px solid var(--border); border-radius: 999px;
+  font: inherit; padding: 0.55rem 0.9rem; border: 2px solid var(--field-border); border-radius: 999px;
+  min-height: 48px; justify-content: center;
   background: #fff; cursor: pointer;
 }
-.segmented small { color: var(--muted); font-size: 0.75rem; }
+.segmented small { color: var(--muted); font-size: 0.9rem; }
 
 .segmented .selected { background: var(--primary); border-color: var(--primary); color: #fff; }
 .segmented .selected small { color: #d4d6da; }
@@ -139,7 +143,7 @@ input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1
 .badge-danger { background: #fdecea; color: #8a2419; }
 .badge-muted { background: #eef0f3; color: var(--muted); }
 
-.conn { font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.35rem; }
+.conn { font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.35rem; }
 .conn::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; }
 .conn-on::before { background: #2ecc71; }
 .conn-off::before { background: #f39c12; animation: blink 1s infinite; }
@@ -169,7 +173,7 @@ input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 1.25rem; }
 .stats > div { min-width: 0; display: grid; gap: 0.2rem; background: var(--bg); border-radius: 8px; padding: 0.75rem 0.25rem; }
 .stat-value { font-size: clamp(1.2rem, 6vw, 1.6rem); font-weight: 800; }
-.stat-label { font-size: 0.78rem; color: var(--muted); }
+.stat-label { font-size: 0.9rem; color: var(--muted); }
 .notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; font-size: 0.95rem; }
 
 .toast {
@@ -226,3 +230,9 @@ input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1
   /* Logo + brand take the first row; clock and live status share the second. */
   .board-head .topbar-brand { width: 100%; }
 }
+
+.staff-links { display: flex; justify-content: center; gap: 1.5rem; padding: 0 16px 1.5rem; font-size: 0.9rem; }
+.staff-links a { color: var(--muted); padding: 0.7rem 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+a:focus-visible, button:focus-visible { outline: 3px solid #1a6fd4; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
