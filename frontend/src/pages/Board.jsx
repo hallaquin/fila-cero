@@ -52,8 +52,9 @@ export default function Board() {
         <ConnectionDot connected={connected} />
       </header>
 
-      <div className="board-body">
-        <div className="board-latest">
+      <main className="board-body">
+        <h1 className="sr-only">Pantalla de turnos</h1>
+        <div className="board-latest" aria-live="assertive">
           {latest ? (
             <>
               <span className="board-label">Turno</span>
@@ -83,7 +84,7 @@ export default function Board() {
             ))}
           </ul>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

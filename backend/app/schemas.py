@@ -1,3 +1,5 @@
+import re
+import unicodedata
 from datetime import datetime
 from typing import Literal
 
@@ -45,8 +47,11 @@ class Document(BaseModel):
     def validate_document(self):
         if self.document_prefix not in ALLOWED_PREFIXES[self.document_type]:
             raise ValueError(f"Prefijo {self.document_prefix} no válido para {self.document_type}")
-        # Accept "12.345.678", "J-12345678-9" and similar formats.
-        digits = "".join(c for c in self.document_number if c.isdigit())
+        # Accept "12.345.678", "J-12345678-9" and similar formats, and nothing else.
+        number = self.document_number.strip().upper().removeprefix(self.document_prefix)
+        if not re.fullmatch(r"[0-9. \-]*", number):
+            raise ValueError("El documento solo lleva números")
+        digits = re.sub(r"[^0-9]", "", number)
         if self.document_type == "CEDULA" and not 5 <= len(digits) <= 9:
             raise ValueError("La cédula debe tener entre 5 y 9 dígitos")
         if self.document_type == "RIF" and len(digits) != 9:
@@ -68,21 +73,37 @@ class DocumentWithPin(Document):
     @field_validator("pin")
     @classmethod
     def four_digits(cls, v: str) -> str:
-        if len(v) != 4 or not v.isdigit():
+        if not re.fullmatch(r"[0-9]{4}", v):
             raise ValueError("El PIN debe tener 4 dígitos")
         return v
 
 
 class TicketCreate(DocumentWithPin):
     service_id: int
-    name: str = Field(min_length=2, max_length=100)
+    name: str = Field(max_length=100)
     contact_channel: Literal["web", "telegram", "email"] = "web"
     contact: str = Field(default="", max_length=100)
 
     @field_validator("name")
     @classmethod
-    def strip_name(cls, v: str) -> str:
-        return " ".join(v.split())
+    def person_name(cls, v: str) -> str:
+        v = " ".join(unicodedata.normalize("NFC", v).split())
+        letters = sum(c.isalpha() for c in v)
+        if letters < 2 or len(v) > 60 or not all(c.isalpha() or c in " '’.-" for c in v):
+            raise ValueError("Escriba su nombre solo con letras")
+        return v
+
+    @model_validator(mode="after")
+    def valid_contact(self):
+        self.contact = self.contact.strip()
+        if self.contact_channel == "web":
+            self.contact = ""
+        elif self.contact_channel == "email":
+            if not re.fullmatch(r"[^@\s<>]+@[^@\s<>]+\.[A-Za-z]{2,}", self.contact):
+                raise ValueError("Revise el correo. Ejemplo: nombre@correo.com")
+        elif not re.fullmatch(r"-?[0-9]{5,15}", self.contact):
+            raise ValueError("El número de Telegram solo lleva números")
+        return self
 
 
 class TicketView(BaseModel):
