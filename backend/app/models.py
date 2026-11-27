@@ -80,6 +80,8 @@ class Ticket(Base):
 
     status: Mapped[TicketStatus] = mapped_column(Enum(TicketStatus), default=TicketStatus.WAITING)
     times_called: Mapped[int] = mapped_column(Integer, default=0)
+    # "I am running late": keeps its place but is skipped until the citizen says they arrived.
+    on_hold: Mapped[bool] = mapped_column(Boolean, default=False)
 
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
     called_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

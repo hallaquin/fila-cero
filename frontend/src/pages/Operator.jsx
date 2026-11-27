@@ -164,7 +164,10 @@ function CounterPanel({ onLogout }) {
             {detail.queue.map((s) => (
               <li key={s.id}>
                 <span className="service-prefix">{s.prefix}</span>
-                <span>{s.name}</span>
+                <span>
+                  {s.name}
+                  {s.on_hold > 0 && <small className="muted"> · {s.on_hold} en pausa</small>}
+                </span>
                 <strong>{s.waiting}</strong>
               </li>
             ))}

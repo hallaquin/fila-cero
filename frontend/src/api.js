@@ -70,7 +70,8 @@ export const api = {
   ticket: (id) => request(`/api/tickets/${id}`),
   notifications: (id) => request(`/api/tickets/${id}/notifications`),
   findTickets: (data) => request("/api/tickets/lookup", { method: "POST", body: data }),
-  cancelTicket: (id) => request(`/api/tickets/${id}/cancel`, { method: "POST" }),
+  // action: "hold" (running late), "resume" (arrived) or "cancel"; all ask for the PIN.
+  changeTicket: (id, action, pin) => request(`/api/tickets/${id}/${action}`, { method: "POST", body: { pin } }),
   counters: () => request("/api/counters"),
 
   login: (counterId, password) =>

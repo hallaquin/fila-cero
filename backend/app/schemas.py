@@ -19,6 +19,7 @@ class ServiceOut(BaseModel):
 
 class ServiceWithQueue(ServiceOut):
     waiting: int
+    on_hold: int = 0  # running late, not counted in `waiting`
 
 
 class CounterOut(BaseModel):
@@ -65,6 +66,12 @@ class Document(BaseModel):
         if self.document_type == "RIF":
             return f"{self.document_prefix}-{n[:8]}-{n[8]}"
         return f"{self.document_prefix}-{n}"
+
+
+class PinIn(BaseModel):
+    """Changing a ticket asks for its PIN: having the link is not enough."""
+
+    pin: str = Field(max_length=4, examples=["4821"])
 
 
 class DocumentWithPin(Document):
@@ -118,6 +125,7 @@ class TicketView(BaseModel):
     people_ahead: int
     estimated_wait_minutes: int
     now_serving: str | None
+    on_hold: bool  # running late: skipped until they arrive
     times_called: int
     created_at: datetime
     called_at: datetime | None
