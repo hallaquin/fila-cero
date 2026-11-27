@@ -127,6 +127,9 @@ configurado por servicio. El estimado se ajusta solo a medida que avanza la jorn
 - Recuperación del turno: enlace privado, turnos guardados en el dispositivo y búsqueda por
   cédula o RIF con el PIN.
 - Datos semilla: 3 servicios y 2 taquillas.
+- Validación de lo que se escribe, en el navegador y en el servidor (nombre, documento, PIN y
+  contacto), con mensajes en español.
+- Accesibilidad: letra grande, botones amplios, bordes visibles, textos cortos y sencillos.
 - Documentación de la API con OpenAPI/Swagger.
 
 **Fuera de alcance / limitaciones**
@@ -137,6 +140,7 @@ configurado por servicio. El estimado se ajusta solo a medida que avanza la jorn
 - SQLite con un solo proceso del backend. Para varias instancias habría que pasar a
   PostgreSQL y a un bus de mensajes (por ejemplo, Redis pub/sub) para los WebSocket.
 - El envío por correo es simulado.
+- Las pruebas automáticas cubren las validaciones y la seguridad básica, no la lógica de la cola.
 
 ## Requerimientos del sistema
 
@@ -265,6 +269,15 @@ cd frontend
 npm install
 npm run dev        # http://localhost:5173 (proxy hacia el backend en :8000)
 ```
+
+### Pruebas
+
+```bash
+docker compose run --rm --no-deps -v "$PWD/backend/tests:/app/tests:ro" backend python -m unittest discover -s tests -t .
+```
+
+En equipos donde Docker no puede crear redes, agregue `-f docker-compose.host.yml` después de
+`docker compose`.
 
 ### Pantallas
 
